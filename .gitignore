@@ -1,0 +1,57 @@
+﻿# Build output
+build/
+build-conan/
+
+# Conan2 venv (local, not committed)
+.conan2-venv/
+
+# Conan-generated user presets (local overrides)
+CMakeUserPresets.json
+
+# vcpkg (removed — now using Conan2)
+vcpkg_installed/
+
+# Example program credentials - never commit real values
+examples/config.json
+examples/**/config.json
+
+# CMake system information
+__cmake_systeminformation/
+
+# Test run artifacts
+test_execution_history/
+test-results*.txt
+test-errors*.txt
+test-ws*.txt
+test-ws-only*.txt
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini
+
+# JetBrains
+.idea/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+
+# Codegen staging (removed after each run)
+.codegen-stage/
+
+# Only the user documentation listed below is tracked under docs/
+/docs/*
+!/docs/architecture.md
+!/docs/authentication.md
+!/docs/build-and-test.md
+!/docs/configuration.md
+!/docs/http-and-errors.md
+!/docs/websockets.md
+
+# Python bytecode
+__pycache__/
+*.pyc

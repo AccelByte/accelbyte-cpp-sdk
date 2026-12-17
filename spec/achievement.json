@@ -1,0 +1,4192 @@
+{
+  "host": "demo.accelbyte.io",
+  "info": {
+    "contact": {
+      "email": "engineering@accelbyte.io",
+      "name": "Engineering Team at AccelByte",
+      "url": "https://accelbyte.io"
+    },
+    "description": "Justice Achievement Service",
+    "title": "justice-achievement-service",
+    "version": "2.31.3"
+  },
+  "schemes": [
+    "https"
+  ],
+  "externalDocs": {
+    "description": "API Docs",
+    "url": "https://stage.accelbyte.io/achievement/apidocs"
+  },
+  "securityDefinitions": {
+    "authorization": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "paths": {
+    "/achievement/v1/admin/namespaces/{namespace}/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievements in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Filter by global achievement flag",
+            "in": "query",
+            "name": "global",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "listOrder:asc",
+            "description": "Sort field and direction. Default: `listOrder:asc`. Valid values: `listOrder`, `listOrder:asc`, `listOrder:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`, `updatedAt`, `updatedAt:asc`, `updatedAt:desc`.",
+            "enum": [
+              "listOrder",
+              "listOrder:asc",
+              "listOrder:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc",
+              "updatedAt",
+              "updatedAt:asc",
+              "updatedAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists achievements",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates an achievement in the namespace. The request defines the achievement code, localized name and description, progression settings, icons, and related metadata.",
+        "operationId": "AdminCreateNewAchievement",
+        "parameters": [
+          {
+            "description": "Achievement configuration to create, including identifiers, localized text, progression settings, icons, and tags.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.AchievementRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created achievement",
+            "schema": {
+              "$ref": "#/definitions/models.AchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a new achievement",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/create"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/achievements/export": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Exports achievement configuration for the namespace as a JSON file. The response includes a `content-disposition` header with the filename `achievement_\u003cnamespace\u003e_config.json`.",
+        "operationId": "ExportAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter exported achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Achievement configuration export file",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Exports achievement configuration",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/export"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/achievements/import": {
+      "post": {
+        "consumes": [
+          "multipart/form-data"
+        ],
+        "description": "Imports achievement configuration from a file and merges it with existing achievements in the namespace. Use `leaveOut` to keep existing achievements with matching keys, or `replace` to overwrite them with the imported configuration.",
+        "operationId": "ImportAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Achievement configuration file to import.",
+            "in": "formData",
+            "name": "file",
+            "type": "file"
+          },
+          {
+            "description": "Strategy for import",
+            "in": "formData",
+            "name": "strategy",
+            "type": "string",
+            "enum": [
+              "leaveOut",
+              "replace"
+            ]
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Achievement import result",
+            "schema": {
+              "$ref": "#/definitions/service.ImportConfigResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "429": {
+            "description": "Too many requests",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Imports achievement configuration",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/import"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/achievements/{achievementCode}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an achievement from the namespace.",
+        "operationId": "AdminDeleteAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to delete.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Achievement deleted"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes an achievement",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves an achievement from the namespace.",
+        "operationId": "AdminGetAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to retrieve.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Achievement details",
+            "schema": {
+              "$ref": "#/definitions/models.AchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves an achievement",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/get"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates the list order for an achievement in the namespace.",
+        "operationId": "AdminUpdateAchievementListOrder",
+        "parameters": [
+          {
+            "description": "New list order for the achievement.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.AchievementOrderUpdateRequest"
+            }
+          },
+          {
+            "description": "Achievement code to update.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Achievement list order updated"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates achievement list order",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/reorder"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates an existing achievement in the namespace.",
+        "operationId": "AdminUpdateAchievement",
+        "parameters": [
+          {
+            "description": "Updated achievement configuration, including localized text, progression settings, icons, and tags.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.AchievementUpdateRequest"
+            }
+          },
+          {
+            "description": "Achievement code to update.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated achievement details",
+            "schema": {
+              "$ref": "#/definitions/models.AchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates an achievement",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/achievements/v1/update"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/global/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists global achievements in the namespace, including achievements that are in progress or unlocked. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListGlobalAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Comma-separated achievement codes to filter by.",
+            "in": "query",
+            "name": "achievementCodes",
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "description": "Sort field and direction. Valid values: `achievedAt`, `achievedAt:asc`, `achievedAt:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "achievedAt",
+              "achievedAt:asc",
+              "achievedAt:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "description": "Filter by achievement status. Valid values: `in_progress`, `unlocked`.",
+            "in": "query",
+            "name": "status",
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "unlocked"
+            ]
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter global achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated global achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedGlobalAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists global achievements",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/collaborative-progress/v1/list"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/global/achievements/{achievementCode}/contributors": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists contributors for a global achievement in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListGlobalAchievementContributors",
+        "parameters": [
+          {
+            "description": "Achievement code to list contributors for.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "contributedValue:desc",
+            "description": "Sort field and direction. Default: `contributedValue:desc`. Valid values: `contributedValue`, `contributedValue:asc`, `contributedValue:desc`.",
+            "enum": [
+              "contributedValue",
+              "contributedValue:asc",
+              "contributedValue:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated contributor list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedContributorResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists global achievement contributors",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/collaborative-progress/v1/list-contributors"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/global/achievements/{achievementCode}/reset": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "[TEST FACILITY ONLY] Resets progress for the global achievement in the namespace.",
+        "operationId": "ResetGlobalAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to reset.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Global achievement progress reset"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Resets a global achievement",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/collaborative-progress/v1/reset"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/platforms/psn/bulk": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates PSN UDS events for the namespace. Players must sign in to IAM with a PlayStation token before AccelByte processes these events.",
+        "operationId": "BulkCreatePSNEvent",
+        "parameters": [
+          {
+            "description": "PSN event payloads to create in bulk.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.BulkCreatePSNEvents"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk PSN event creation result",
+            "schema": {
+              "$ref": "#/definitions/models.BulkCreatePSNEventResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates PSN UDS events",
+        "tags": [
+          "Platform Achievement"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT:PLATFORM [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/platform-achievements/v1/bulk-create-playstation-event"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/tags": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievement tags in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListTags",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Tag name filter.",
+            "in": "query",
+            "name": "name",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "name:asc",
+            "description": "Sort field and direction. Default: `name:asc`. Valid values: `name`, `name:asc`, `name:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc",
+              "name",
+              "name:asc",
+              "name:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated tag list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedTagResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists tags",
+        "tags": [
+          "Tags"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/tags/v1/list"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievements for the user in the namespace, including achievements that are in progress or unlocked. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListUserAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": true,
+            "description": "Prefer to query achieved",
+            "in": "query",
+            "name": "preferUnlocked",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "description": "Sort field and direction. Valid values: `achievedAt`, `achievedAt:asc`, `achievedAt:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "achievedAt",
+              "achievedAt:asc",
+              "achievedAt:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter user achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedUserAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists user achievements",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/user-progress/v1/list"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/achievements/batchQuery": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "\u0026lt;p\u0026gt;Required permission \n\t\t\t\u0026lt;code\u0026gt;ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]\u0026lt;/code\u0026gt; and scope \u0026lt;code\u0026gt;social\u0026lt;/code\u0026gt;\u0026lt;/p\u0026gt;\n\t\t\t\u0026lt;p\u0026gt;Note:\u0026lt;/p\u0026gt;\n\t\t\t\u0026lt;p\u0026gt; User Achievement status value mean: \u0026lt;code\u0026gt;status = 1 (in progress)\u0026lt;/code\u0026gt; and \u0026lt;code\u0026gt;status = 2 (unlocked)\u0026lt;/code\u0026gt;\u0026lt;/p\u0026gt;\n\t\t\t\u0026lt;p\u0026gt; \u0026lt;code\u0026gt;achievedAt\u0026lt;/code\u0026gt; value will return default value: \u0026lt;code\u0026gt;0001-01-01T00:00:00Z\u0026lt;/code\u0026gt; for user achievement that locked or in progress\u0026lt;/p\u0026gt;",
+        "operationId": "AdminBatchQueryUserAchievements",
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.BatchQueryUserAchievementRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "user id",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/models.UserAchievementResponse"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Batch Query user achievements",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/user-progress/v1/batch-query"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/achievements/bulkUnlock": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Unlocks achievements for the user in the namespace in a single request.",
+        "operationId": "AdminBulkUnlockAchievement",
+        "parameters": [
+          {
+            "description": "Achievement codes to unlock for the user.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.BulkUnlockAchievementRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk unlock results",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/models.BulkUnlockAchievementResponse"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Unlocks achievements in bulk",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/user-progress/v1/bulk-unlock"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/achievements/{achievementCode}/reset": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "[TEST FACILITY ONLY] Resets the user's progress for the achievement in the namespace.",
+        "operationId": "AdminResetAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to reset.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "User achievement progress reset"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Resets an achievement",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/user-progress/v1/reset"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/achievements/{achievementCode}/unlock": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Unlocks the achievement for the user in the namespace.",
+        "operationId": "AdminUnlockAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to unlock.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Achievement unlocked"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Unlocks an achievement",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/user-progress/v1/unlock"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/anonymization/achievements": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes the user's achievement data for privacy workflows.",
+        "operationId": "AdminAnonymizeUserAchievement",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "User achievement data deleted."
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes user achievement data",
+        "tags": [
+          "Anonymization"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ANONYMIZATION [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/internal/v1/anonymize-user"
+      }
+    },
+    "/achievement/v1/admin/namespaces/{namespace}/users/{userId}/global/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists global achievements that the user has contributed to in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "AdminListUserContributions",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Comma-separated achievement codes to filter by.",
+            "in": "query",
+            "name": "achievementCodes",
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "contributedValue:desc",
+            "description": "Sort field and direction. Default: `contributedValue:desc`. Valid values: `contributedValue`, `contributedValue:asc`, `contributedValue:desc`.",
+            "enum": [
+              "contributedValue",
+              "contributedValue:asc",
+              "contributedValue:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter contributed global achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user contribution list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedUserContributionResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists user global achievement contributions",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/admin/collaborative-progress/v1/list-contributions"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievements in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "PublicListAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Language to use for localized achievement fields. Falls back to the default language when unavailable.",
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Filter by global achievement flag",
+            "in": "query",
+            "name": "global",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "listOrder:asc",
+            "description": "Sort field and direction. Default: `listOrder:asc`. Valid values: `listOrder`, `listOrder:asc`, `listOrder:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`, `updatedAt`, `updatedAt:asc`, `updatedAt:desc`.",
+            "enum": [
+              "listOrder",
+              "listOrder:asc",
+              "listOrder:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc",
+              "updatedAt",
+              "updatedAt:asc",
+              "updatedAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PublicAchievementsResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists achievements",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/achievements/v1/list"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/achievements/{achievementCode}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves an achievement from the namespace.",
+        "operationId": "PublicGetAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to retrieve.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Language to use for localized achievement fields. Falls back to the default language when unavailable.",
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Achievement details",
+            "schema": {
+              "$ref": "#/definitions/models.PublicAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves an achievement",
+        "tags": [
+          "Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/achievements/v1/get"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/global/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists global achievements in the namespace, including achievements that are in progress or unlocked. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "PublicListGlobalAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Comma-separated achievement codes to filter by.",
+            "in": "query",
+            "name": "achievementCodes",
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "description": "Sort field and direction. Valid values: `achievedAt`, `achievedAt:asc`, `achievedAt:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "achievedAt",
+              "achievedAt:asc",
+              "achievedAt:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "description": "Filter by achievement status. Valid values: `in_progress`, `unlocked`.",
+            "in": "query",
+            "name": "status",
+            "type": "string",
+            "enum": [
+              "in_progress",
+              "unlocked"
+            ]
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter global achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated global achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedGlobalAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists global achievements",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/collaborative-progress/v1/list"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/global/achievements/{achievementCode}/contributors": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists contributors for a global achievement in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "ListGlobalAchievementContributors",
+        "parameters": [
+          {
+            "description": "Achievement code to list contributors for.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "contributedValue:desc",
+            "description": "Sort field and direction. Default: `contributedValue:desc`. Valid values: `contributedValue`, `contributedValue:asc`, `contributedValue:desc`.",
+            "enum": [
+              "contributedValue",
+              "contributedValue:asc",
+              "contributedValue:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated contributor list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedContributorResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists global achievement contributors",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/collaborative-progress/v1/list-contributors"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/tags": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievement tags in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "PublicListTags",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Tag name filter.",
+            "in": "query",
+            "name": "name",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "name:asc",
+            "description": "Sort field and direction. Default: `name:asc`. Valid values: `name`, `name:asc`, `name:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc",
+              "name",
+              "name:asc",
+              "name:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated tag list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedTagResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists tags",
+        "tags": [
+          "Tags"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/tags/v1/list"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/users/{userId}/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists achievements for the user in the namespace, including achievements that are in progress or unlocked. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "PublicListUserAchievements",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": false,
+            "description": "Prefer to query achieved",
+            "in": "query",
+            "name": "preferUnlocked",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "description": "Sort field and direction. Valid values: `achievedAt`, `achievedAt:asc`, `achievedAt:desc`, `createdAt`, `createdAt:asc`, `createdAt:desc`.",
+            "enum": [
+              "achievedAt",
+              "achievedAt:asc",
+              "achievedAt:desc",
+              "createdAt",
+              "createdAt:asc",
+              "createdAt:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter user achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user achievement list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedUserAchievementResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists user achievements",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/user-progress/v1/list"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/users/{userId}/achievements/bulkUnlock": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Unlocks achievements for the user in the namespace in a single request.",
+        "operationId": "PublicBulkUnlockAchievement",
+        "parameters": [
+          {
+            "description": "Achievement codes to unlock for the user.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.BulkUnlockAchievementRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Bulk unlock results",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/models.BulkUnlockAchievementResponse"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Unlocks achievements in bulk",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/user-progress/v1/bulk-unlock"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/users/{userId}/achievements/{achievementCode}/unlock": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Unlocks the achievement for the user in the namespace.",
+        "operationId": "PublicUnlockAchievement",
+        "parameters": [
+          {
+            "description": "Achievement code to unlock.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Achievement unlocked"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "422": {
+            "description": "Request validation failed",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Unlocks an achievement",
+        "tags": [
+          "User Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/user-progress/v1/unlock"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/users/{userId}/global/achievements": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists global achievements that the user has contributed to in the namespace. Supports offset-based pagination with the `limit` and `offset` query parameters.",
+        "operationId": "ListUserContributions",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Comma-separated achievement codes to filter by.",
+            "in": "query",
+            "name": "achievementCodes",
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          },
+          {
+            "default": "contributedValue:desc",
+            "description": "Sort field and direction. Default: `contributedValue:desc`. Valid values: `contributedValue`, `contributedValue:asc`, `contributedValue:desc`.",
+            "enum": [
+              "contributedValue",
+              "contributedValue:asc",
+              "contributedValue:desc"
+            ],
+            "in": "query",
+            "name": "sortBy",
+            "type": "string"
+          },
+          {
+            "collectionFormat": "csv",
+            "description": "Tags used to filter contributed global achievements.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated user contribution list",
+            "schema": {
+              "$ref": "#/definitions/models.PaginatedUserContributionResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists user global achievement contributions",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/collaborative-progress/v1/list-contributions"
+      }
+    },
+    "/achievement/v1/public/namespaces/{namespace}/users/{userId}/global/achievements/{achievementCode}/claim": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Claims the reward for a global achievement. The user must unlock the achievement first and must be one of its contributors.",
+        "operationId": "ClaimGlobalAchievementReward",
+        "parameters": [
+          {
+            "description": "Achievement code to claim the reward for.",
+            "in": "path",
+            "name": "achievementCode",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "AccelByte user ID",
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "202": {
+            "description": "Reward claim accepted"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Claims a global achievement reward",
+        "tags": [
+          "Global Achievements"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "iamClientScopes": [
+              "social"
+            ]
+          },
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:USER:{userId}:ACHIEVEMENT [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "achievement/public/collaborative-progress/v1/claim-reward"
+      }
+    }
+  },
+  "definitions": {
+    "models.AchievementOrderUpdateRequest": {
+      "properties": {
+        "targetOrder": {
+          "description": "New list order for the achievement.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "targetOrder"
+      ],
+      "description": "Request body for updating an achievement's display order."
+    },
+    "models.AchievementRequest": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code for the achievement.",
+          "type": "string",
+          "example": "first_win"
+        },
+        "customAttributes": {
+          "description": "Custom key-value attributes for the achievement.",
+          "type": "object"
+        },
+        "defaultLanguage": {
+          "description": "Default language used for localized achievement text.",
+          "type": "string"
+        },
+        "description": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement descriptions keyed by language code.",
+          "type": "object"
+        },
+        "global": {
+          "description": "Whether the achievement applies globally across users.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "goalValue": {
+          "description": "Progress value required to unlock the achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "hidden": {
+          "description": "Whether the achievement stays hidden until someone reveals it.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "incremental": {
+          "description": "Whether the service tracks progress toward the achievement incrementally.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "lockedIcons": {
+          "description": "Icons shown while the achievement is still locked.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement names keyed by language code.",
+          "type": "object"
+        },
+        "statCode": {
+          "description": "Statistic code used to track incremental progress.",
+          "type": "string",
+          "example": "matches_played"
+        },
+        "tags": {
+          "description": "Tags associated with the achievement.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlockedIcons": {
+          "description": "Icons shown after someone unlocks the achievement.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "achievementCode",
+        "defaultLanguage",
+        "description",
+        "goalValue",
+        "hidden",
+        "incremental",
+        "lockedIcons",
+        "name",
+        "statCode",
+        "tags",
+        "unlockedIcons"
+      ],
+      "description": "Request body for creating an achievement, including localized text, progression settings, icons, and tags."
+    },
+    "models.AchievementResponse": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code for the achievement.",
+          "type": "string",
+          "example": "first_win"
+        },
+        "createdAt": {
+          "description": "Timestamp marking achievement creation. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "customAttributes": {
+          "description": "Custom key-value attributes for the achievement.",
+          "type": "object"
+        },
+        "defaultLanguage": {
+          "description": "Default language used for localized achievement text.",
+          "type": "string"
+        },
+        "description": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement descriptions keyed by language code.",
+          "type": "object"
+        },
+        "global": {
+          "description": "Whether the achievement applies globally across users.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "goalValue": {
+          "description": "Progress value required to unlock the achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "hidden": {
+          "description": "Whether the achievement stays hidden until someone reveals it.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "incremental": {
+          "description": "Whether the service tracks progress toward the achievement incrementally.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "listOrder": {
+          "description": "Display order of the achievement in achievement lists.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "lockedIcons": {
+          "description": "Icons shown while the achievement is still locked.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement names keyed by language code.",
+          "type": "object"
+        },
+        "namespace": {
+          "description": "Namespace the achievement belongs to.",
+          "type": "string"
+        },
+        "statCode": {
+          "description": "Statistic code used to track incremental progress.",
+          "type": "string",
+          "example": "matches_played"
+        },
+        "status": {
+          "description": "Achievement progression status.",
+          "type": "string",
+          "enum": [
+            "INIT",
+            "TIED"
+          ]
+        },
+        "tags": {
+          "description": "Tags associated with the achievement.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlockedIcons": {
+          "description": "Icons shown after someone unlocks the achievement.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the achievement was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "achievementCode",
+        "createdAt",
+        "defaultLanguage",
+        "description",
+        "global",
+        "hidden",
+        "incremental",
+        "listOrder",
+        "lockedIcons",
+        "name",
+        "namespace",
+        "tags",
+        "unlockedIcons",
+        "updatedAt"
+      ],
+      "description": "Achievement details, including localized text, progression settings, and icon metadata."
+    },
+    "models.AchievementUpdateRequest": {
+      "properties": {
+        "customAttributes": {
+          "description": "Custom key-value attributes for the achievement.",
+          "type": "object"
+        },
+        "defaultLanguage": {
+          "description": "Default language used for localized achievement text.",
+          "type": "string"
+        },
+        "description": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement descriptions keyed by language code.",
+          "type": "object"
+        },
+        "global": {
+          "description": "Whether the achievement applies globally across users.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "goalValue": {
+          "description": "Progress value required to unlock the achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "hidden": {
+          "description": "Whether the achievement stays hidden until someone reveals it.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "incremental": {
+          "description": "Whether the service tracks progress toward the achievement incrementally.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "lockedIcons": {
+          "description": "Icons shown while the achievement is still locked.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized achievement names keyed by language code.",
+          "type": "object"
+        },
+        "statCode": {
+          "description": "Statistic code used to track incremental progress.",
+          "type": "string",
+          "example": "matches_played"
+        },
+        "tags": {
+          "description": "Tags associated with the achievement.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlockedIcons": {
+          "description": "Icons shown after someone unlocks the achievement.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "defaultLanguage",
+        "description",
+        "goalValue",
+        "hidden",
+        "incremental",
+        "lockedIcons",
+        "name",
+        "statCode",
+        "tags",
+        "unlockedIcons"
+      ],
+      "description": "Request body for updating an achievement's localized text, progression settings, icons, and tags."
+    },
+    "models.AdditionalInfo": {
+      "properties": {
+        "numberOfAchievements": {
+          "description": "Total number of achievements.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "numberOfHiddenAchievements": {
+          "description": "Number of achievements hidden from view.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "numberOfVisibleAchievements": {
+          "description": "Number of achievements that are visible.",
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "numberOfAchievements",
+        "numberOfHiddenAchievements",
+        "numberOfVisibleAchievements"
+      ],
+      "description": "Summary counts for achievements in a collection."
+    },
+    "models.BatchQueryUserAchievementRequest": {
+      "properties": {
+        "codes": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "status": {
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "codes",
+        "status"
+      ]
+    },
+    "models.BulkCreatePSNEventResponse": {
+      "properties": {
+        "data": {
+          "description": "Results for each PSN event in the bulk request.",
+          "items": {
+            "$ref": "#/definitions/models.PSNEventResult"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "description": "Result returned for a bulk PSN event creation request."
+    },
+    "models.BulkCreatePSNEvents": {
+      "properties": {
+        "data": {
+          "description": "PSN events to create in the bulk request.",
+          "items": {
+            "$ref": "#/definitions/models.CreatePSNEvent"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "description": "Request body for bulk PSN event creation."
+    },
+    "models.BulkUnlockAchievementRequest": {
+      "properties": {
+        "achievementCodes": {
+          "description": "Achievement codes to unlock.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "achievementCodes"
+      ],
+      "description": "Request body for bulk achievement unlock."
+    },
+    "models.BulkUnlockAchievementResponse": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code for the achievement.",
+          "type": "string",
+          "example": "first_win"
+        },
+        "errorDetail": {
+          "$ref": "#/definitions/models.ErrorDetails"
+        },
+        "success": {
+          "description": "Whether the achievement unlock succeeded.",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "achievementCode",
+        "success"
+      ],
+      "description": "Result for an individual achievement in a bulk unlock request."
+    },
+    "models.ContributorResponse": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code for the contributed global achievement.",
+          "type": "string",
+          "example": "first_win"
+        },
+        "contributedValue": {
+          "description": "Amount of progress the user has contributed to the global achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "createdAt": {
+          "description": "Timestamp marking contribution record creation. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the contribution record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "namespace": {
+          "description": "Namespace the contribution belongs to.",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the contribution record was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "userId": {
+          "description": "Unique identifier for the contributing user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "achievementCode",
+        "contributedValue",
+        "createdAt",
+        "id",
+        "namespace",
+        "userId"
+      ],
+      "description": "Contribution details for a user's progress toward a global achievement."
+    },
+    "models.CreatePSNEvent": {
+      "properties": {
+        "events": {
+          "description": "PSN events to submit for the user.",
+          "items": {
+            "$ref": "#/definitions/models.PSNEvent"
+          },
+          "type": "array"
+        },
+        "thirdPartyUserId": {
+          "description": "Third-party user identifier associated with the PSN account.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "userId": {
+          "description": "Unique identifier for the game user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "events",
+        "thirdPartyUserId",
+        "userId"
+      ],
+      "description": "PSN event data linked to a game user and third-party user account."
+    },
+    "models.ErrorDetails": {
+      "properties": {
+        "errorCode": {
+          "description": "Numeric error code for the failure.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "errorMessage": {
+          "description": "Human-readable explanation of the failure.",
+          "type": "string"
+        },
+        "thirdPartyReferenceId": {
+          "description": "Reference identifier returned by the third-party platform.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "description": "Detailed error information returned for a failed operation."
+    },
+    "models.GlobalAchievementResponse": {
+      "properties": {
+        "achievedAt": {
+          "description": "Timestamp marking when a user completed the global achievement, if available.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "achievementCode": {
+          "description": "Unique code that identifies the global achievement.",
+          "type": "string",
+          "example": "FIRST_BLOOD"
+        },
+        "createdAt": {
+          "description": "Timestamp marking global achievement record creation.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the global achievement record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "8a3f7a12-4c5d-4d89-9d8d-1b23456789ab"
+        },
+        "latestValue": {
+          "description": "Most recent contribution value recorded toward the global achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized display names for the global achievement keyed by language code.",
+          "type": "object"
+        },
+        "namespace": {
+          "description": "Namespace that owns the global achievement.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Current status of the global achievement.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the global achievement record was last updated, if available.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        }
+      },
+      "required": [
+        "achievementCode",
+        "createdAt",
+        "id",
+        "latestValue",
+        "name",
+        "namespace",
+        "status"
+      ],
+      "description": "Global achievement data returned for a user or namespace query."
+    },
+    "models.Icon": {
+      "properties": {
+        "slug": {
+          "description": "Identifier for the icon asset.",
+          "type": "string"
+        },
+        "url": {
+          "description": "Absolute URL where clients can retrieve the icon asset.",
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "slug",
+        "url"
+      ],
+      "description": "Icon metadata used to render achievement imagery."
+    },
+    "models.PSNEvent": {
+      "properties": {
+        "dateTime": {
+          "description": "Timestamp when the event occurred.",
+          "type": "string",
+          "format": "date-time"
+        },
+        "eventData": {
+          "$ref": "#/definitions/models.PSNEventData"
+        },
+        "eventId": {
+          "description": "Unique identifier for the event.",
+          "type": "string",
+          "format": "uuid",
+          "example": "2f9b6d44-2c6a-4df7-a7a1-6e6f8c7a3e9b"
+        },
+        "version": {
+          "description": "Version of the event data schema.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "dateTime",
+        "eventData",
+        "eventId",
+        "version"
+      ],
+      "description": "PlayStation Network event submitted for bulk processing."
+    },
+    "models.PSNEventData": {
+      "properties": {
+        "eventName": {
+          "description": "Name of the event emitted by the platform.",
+          "type": "string"
+        },
+        "properties": {
+          "description": "Event-specific attributes included with the event data.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "eventName",
+        "properties"
+      ],
+      "description": "Payload details attached to a PlayStation Network event."
+    },
+    "models.PSNEventResult": {
+      "properties": {
+        "errorDetail": {
+          "$ref": "#/definitions/models.ErrorDetails"
+        },
+        "isSuccess": {
+          "description": "Whether the service processed the event successfully.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "thirdPartyUserId": {
+          "description": "Third-party platform identifier for the user associated with the event.",
+          "type": "string",
+          "format": "uuid",
+          "example": "4b72e6ad-8d6e-4b3a-bf7c-2a9ef0b9d4aa"
+        }
+      },
+      "required": [
+        "isSuccess",
+        "thirdPartyUserId"
+      ],
+      "description": "Result returned for an individual PlayStation Network event submission."
+    },
+    "models.PaginatedAchievementResponse": {
+      "properties": {
+        "data": {
+          "description": "Achievement records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.AchievementResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of achievement records."
+    },
+    "models.PaginatedContributorResponse": {
+      "properties": {
+        "data": {
+          "description": "Contributor records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.ContributorResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of contributor records."
+    },
+    "models.PaginatedGlobalAchievementResponse": {
+      "properties": {
+        "data": {
+          "description": "Global achievement records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.GlobalAchievementResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of global achievement records."
+    },
+    "models.PaginatedTagResponse": {
+      "properties": {
+        "data": {
+          "description": "Tag records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.TagResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of tag records."
+    },
+    "models.PaginatedUserAchievementResponse": {
+      "properties": {
+        "countInfo": {
+          "$ref": "#/definitions/models.AdditionalInfo"
+        },
+        "data": {
+          "description": "User achievement records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.UserAchievementResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "countInfo",
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of user achievement records."
+    },
+    "models.PaginatedUserContributionResponse": {
+      "properties": {
+        "data": {
+          "description": "User contribution records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.UserContributionResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated list of user contribution records."
+    },
+    "models.Pagination": {
+      "properties": {
+        "next": {
+          "description": "Cursor or token for retrieving the next page of results.",
+          "type": "string"
+        },
+        "previous": {
+          "description": "Cursor or token for retrieving the previous page of results.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "next",
+        "previous"
+      ],
+      "description": "Pagination cursors for navigating through a result set."
+    },
+    "models.PublicAchievementResponse": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code that identifies the achievement.",
+          "type": "string",
+          "example": "FIRST_BLOOD"
+        },
+        "createdAt": {
+          "description": "Timestamp marking achievement creation.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "customAttributes": {
+          "description": "Custom metadata attached to the achievement.",
+          "type": "object"
+        },
+        "description": {
+          "description": "Display description of the achievement.",
+          "type": "string"
+        },
+        "global": {
+          "description": "Whether the achievement applies globally across users.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "goalValue": {
+          "description": "Target value required to complete the achievement when incremental progress applies.",
+          "format": "double",
+          "type": "number"
+        },
+        "hidden": {
+          "description": "Whether the achievement stays hidden until someone unlocks or reveals it.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "incremental": {
+          "description": "Whether the service accumulates progress toward the achievement over time.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "listOrder": {
+          "description": "Sort order used when listing achievements.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "lockedIcons": {
+          "description": "Icon variants shown while the achievement is still locked.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Display name of the achievement.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace that owns the achievement.",
+          "type": "string"
+        },
+        "statCode": {
+          "description": "Statistic code used to track progress for the achievement.",
+          "type": "string",
+          "example": "TOTAL_WINS"
+        },
+        "status": {
+          "description": "Achievement progression status.",
+          "type": "string",
+          "enum": [
+            "INIT",
+            "TIED"
+          ]
+        },
+        "tags": {
+          "description": "Tags associated with the achievement.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "unlockedIcons": {
+          "description": "Icon variants shown after someone unlocks the achievement.",
+          "items": {
+            "$ref": "#/definitions/models.Icon"
+          },
+          "type": "array"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the achievement was last updated.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "achievementCode",
+        "createdAt",
+        "description",
+        "global",
+        "hidden",
+        "incremental",
+        "listOrder",
+        "lockedIcons",
+        "name",
+        "namespace",
+        "tags",
+        "unlockedIcons",
+        "updatedAt"
+      ],
+      "description": "Public achievement data returned by achievement query endpoints."
+    },
+    "models.PublicAchievementsResponse": {
+      "properties": {
+        "data": {
+          "description": "Public achievement records returned for the current page.",
+          "items": {
+            "$ref": "#/definitions/models.PublicAchievementResponse"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data",
+        "paging"
+      ],
+      "description": "Paginated public achievement response."
+    },
+    "models.TagResponse": {
+      "properties": {
+        "createdAt": {
+          "description": "Timestamp marking tag creation.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "name": {
+          "description": "Tag name.",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace that owns the tag.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "createdAt",
+        "name",
+        "namespace"
+      ],
+      "description": "Tag metadata returned by tag listing endpoints."
+    },
+    "models.UserAchievementResponse": {
+      "properties": {
+        "achievedAt": {
+          "description": "Timestamp when the user achieved the achievement.",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "achievementCode": {
+          "description": "Unique code that identifies the achievement.",
+          "type": "string",
+          "example": "FIRST_BLOOD"
+        },
+        "id": {
+          "description": "Unique identifier for the user achievement record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "53c8a1f0-8d5d-4e0b-a4d7-12ab3456cdef"
+        },
+        "latestValue": {
+          "description": "Most recent progress value recorded for the user.",
+          "format": "double",
+          "type": "number"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Localized display names for the achievement keyed by language code.",
+          "type": "object"
+        },
+        "status": {
+          "description": "Current status of the user's achievement progress.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "achievedAt",
+        "achievementCode",
+        "id",
+        "latestValue",
+        "name",
+        "status"
+      ],
+      "description": "Achievement progress data for a specific user."
+    },
+    "models.UserContributionResponse": {
+      "properties": {
+        "achievementCode": {
+          "description": "Unique code that identifies the global achievement.",
+          "type": "string",
+          "example": "FIRST_BLOOD"
+        },
+        "canClaimReward": {
+          "description": "Whether the user can claim the reward for the global achievement.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "contributedValue": {
+          "description": "Amount the user has contributed toward the global achievement.",
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "description": "Unique identifier for the user contribution record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "53c8a1f0-8d5d-4e0b-a4d7-12ab3456cdef"
+        },
+        "name": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Name is achievement name",
+          "type": "object"
+        },
+        "namespace": {
+          "description": "Namespace that owns the global achievement.",
+          "type": "string"
+        },
+        "userId": {
+          "description": "Unique identifier of the user who made the contribution.",
+          "type": "string",
+          "format": "uuid",
+          "example": "8a3f7a12-4c5d-4d89-9d8d-1b23456789ab"
+        }
+      },
+      "required": [
+        "achievementCode",
+        "canClaimReward",
+        "contributedValue",
+        "id",
+        "name",
+        "namespace",
+        "userId"
+      ],
+      "description": "Contribution data for a user's progress toward a global achievement."
+    },
+    "response.Error": {
+      "properties": {
+        "errorCode": {
+          "description": "Numeric error code for the failure.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "errorMessage": {
+          "description": "Human-readable explanation of the failure.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "description": "Standard error response returned by the service."
+    },
+    "service.ImportConfigResponse": {
+      "properties": {
+        "failedConfigs": {
+          "description": "Configuration entries that failed to import.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ignoredConfigs": {
+          "description": "Configuration entries the import process skipped.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "newConfigs": {
+          "description": "Configuration entries created during import.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "replacedConfigs": {
+          "description": "Configuration entries replaced during import.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "failedConfigs",
+        "ignoredConfigs",
+        "newConfigs",
+        "replacedConfigs"
+      ],
+      "description": "Summary of the results from importing achievement configuration data."
+    }
+  },
+  "x-docs": {
+    "alias": "achievement",
+    "host": "https://stage.accelbyte.io",
+    "path": "/achievement/apidocs/api.json"
+  },
+  "x-version": {
+    "buildDate": "2026-12-03T07:16:07+00:00",
+    "gitHash": "42e72ebd67e866ce54444ab1ea62788bb1e61df0",
+    "modulithGitHash": "4f296ed640aa32e604044bc45b8b7f0c3648329f",
+    "modulithVersion": "1.2.0",
+    "name": "justice-achievement-service",
+    "realm": "staging",
+    "version": "2.31.3",
+    "version-roles-seeding": "1.0.7"
+  }
+}
