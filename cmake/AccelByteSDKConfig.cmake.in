@@ -1,0 +1,37 @@
+@PACKAGE_INIT@
+
+# Umbrella package: find_package(AccelByteSDK COMPONENTS core iam session ...)
+# resolves each component to its own package (AccelByte<Component>) and
+# defines AccelByte::SDK linking all of them. Without COMPONENTS every module
+# that was installed alongside this file is loaded.
+include(CMakeFindDependencyMacro)
+
+set(_ab_installed_modules @AB_INSTALLED_MODULES@)
+if(AccelByteSDK_FIND_COMPONENTS)
+    set(_ab_requested ${AccelByteSDK_FIND_COMPONENTS})
+else()
+    set(_ab_requested ${_ab_installed_modules})
+endif()
+
+set(_ab_targets "")
+foreach(_comp IN LISTS _ab_requested)
+    if(NOT _comp IN_LIST _ab_installed_modules)
+        set(AccelByteSDK_${_comp}_FOUND FALSE)
+        if(AccelByteSDK_FIND_REQUIRED_${_comp})
+            set(AccelByteSDK_FOUND FALSE)
+            set(AccelByteSDK_NOT_FOUND_MESSAGE "AccelByteSDK component '${_comp}' is not installed")
+        endif()
+        continue()
+    endif()
+    string(SUBSTRING "${_comp}" 0 1 _first)
+    string(TOUPPER "${_first}" _first)
+    string(SUBSTRING "${_comp}" 1 -1 _rest)
+    find_dependency(AccelByte${_first}${_rest} CONFIG)
+    set(AccelByteSDK_${_comp}_FOUND TRUE)
+    list(APPEND _ab_targets AccelByte::${_first}${_rest})
+endforeach()
+
+if(NOT TARGET AccelByte::SDK)
+    add_library(AccelByte::SDK INTERFACE IMPORTED)
+    target_link_libraries(AccelByte::SDK INTERFACE ${_ab_targets})
+endif()

@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+@AB_FIND_DEPENDENCY_LINES@
+include("${CMAKE_CURRENT_LIST_DIR}/@AB_PACKAGE_NAME@Targets.cmake")
+
+check_required_components(@AB_PACKAGE_NAME@)

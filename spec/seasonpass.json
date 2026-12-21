@@ -1,0 +1,5518 @@
+{
+  "host": "demo.accelbyte.io",
+  "info": {
+    "contact": {
+      "email": "engineering@accelbyte.io",
+      "name": "Engineering Team at AccelByte",
+      "url": "https://accelbyte.io"
+    },
+    "description": "Justice SeasonPass Service",
+    "title": "justice-seasonpass-service",
+    "version": "1.27.3"
+  },
+  "schemes": [
+    "https"
+  ],
+  "tags": [
+    {
+      "name": "Export"
+    },
+    {
+      "name": "Pass"
+    },
+    {
+      "name": "Reward"
+    },
+    {
+      "name": "Season"
+    },
+    {
+      "name": "Tier"
+    },
+    {
+      "name": "Utilities"
+    }
+  ],
+  "externalDocs": {
+    "description": "API Docs",
+    "url": "https://stage.accelbyte.io/seasonpass"
+  },
+  "securityDefinitions": {
+    "authorization": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "paths": {
+    "/seasonpass/admin/namespace/{namespace}/export": {
+      "get": {
+        "description": "Exports all season service data files in CSV format.",
+        "operationId": "exportSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/octet-stream"
+        ],
+        "responses": {
+          "200": {
+            "description": "Export data successfully",
+            "schema": {
+              "type": "file"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Exports season service data",
+        "tags": [
+          "Export"
+        ],
+        "x-errorCodes": {
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/export"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons": {
+      "get": {
+        "description": "Lists seasons in the namespace. Excludes publisher namespaces. Supports offset/limit pagination.",
+        "operationId": "querySeasons",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "format": "int32",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "collectionFormat": "multi",
+            "in": "query",
+            "items": {
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "RETIRED"
+              ],
+              "type": "string"
+            },
+            "name": "status",
+            "required": false,
+            "type": "array",
+            "description": "Filters seasons by status. Valid values: DRAFT, PUBLISHED, RETIRED."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of seasons",
+            "schema": {
+              "$ref": "#/definitions/ListSeasonInfoPagingSlicedResult"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists seasons in the namespace",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a season. Requires a non-publisher namespace.",
+        "operationId": "createSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/SeasonCreate"
+            },
+            "description": "Season configuration to create, including name, default language, start and end dates, and pass configuration."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49121 (Default language [{language}] required in localizations), 49122 (Invalid time range)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 49141 (Tier item does not exist in the store of namespace [{namespace}]), 36141 (Currency [{currencyCode}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a season in the namespace",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "36141": "Currency [{currencyCode}] does not exist in namespace [{namespace}]",
+          "49121": "Default language [{language}] required in localizations",
+          "49122": "Invalid time range",
+          "49141": "Tier item does not exist in the store of namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [CREATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/create"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/current": {
+      "get": {
+        "description": "Retrieves the current published season summary, including the previous season summary if one exists. Excludes publisher namespaces. Intended for internal service communication only.",
+        "operationId": "getCurrentSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current published season summary",
+            "schema": {
+              "$ref": "#/definitions/SeasonSummary"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the current published season summary",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/get-current"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/current/users/bulk/progression": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves the current season progression for a batch of users. Excludes publisher namespaces.",
+        "operationId": "bulkGetUserSeasonProgression",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/BulkUserProgressionRequest"
+            },
+            "description": "List of user IDs for which to retrieve current season progression."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "User season progression records",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/UserSeasonSummary"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves current season progression for a batch of users",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/get-bulk"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/item/references": {
+      "get": {
+        "description": "Retrieves season pass item references from the ecommerce store.",
+        "operationId": "getItemReferences",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "The id of the ecommerce item",
+            "in": "query",
+            "name": "itemId",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Season pass item references",
+            "schema": {
+              "$ref": "#/definitions/ItemReferenceInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves season pass item references from the ecommerce store",
+        "tags": [
+          "Utilities"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/utilities/v1/list-item-references"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}": {
+      "delete": {
+        "description": "Permanently deletes a season. Requires the season to be in DRAFT status.",
+        "operationId": "deleteSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to delete."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete season successfully"
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a season permanently",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [DELETE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/delete"
+      },
+      "get": {
+        "description": "Retrieves a season by ID. Excludes publisher namespaces.",
+        "operationId": "getSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to retrieve."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Season details",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a season by ID",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/get"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates a season. Requires the season to be in DRAFT status.",
+        "operationId": "updateSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to update."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/SeasonUpdate"
+            },
+            "description": "Season fields to update, including name, default language, start and end dates, and pass configuration."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49121 (Default language [{language}] required in localizations), 49122 (Invalid time range)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 49141 (Tier item does not exist in the store of namespace [{namespace}]), 36141 (Currency [{currencyCode}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "36141": "Currency [{currencyCode}] does not exist in namespace [{namespace}]",
+          "49121": "Default language [{language}] required in localizations",
+          "49122": "Invalid time range",
+          "49141": "Tier item does not exist in the store of namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/update"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/clone": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a copy of an existing season with a new time range.",
+        "operationId": "cloneSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to clone."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/SeasonCloneRequest"
+            },
+            "description": "New time range for the cloned season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Cloned season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49122 (Invalid time range)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Clones a season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "49122": "Invalid time range",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [CREATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/clone"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/full": {
+      "get": {
+        "description": "Retrieves the full content of a season including passes, rewards, and tiers. Excludes publisher namespaces.",
+        "operationId": "getFullSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to retrieve."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Full season content including passes, rewards, and tiers",
+            "schema": {
+              "$ref": "#/definitions/FullSeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the full content of a season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/get-full"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/passes": {
+      "get": {
+        "description": "Lists all passes for a season. Supports offset/limit pagination.",
+        "operationId": "queryPasses",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of passes for the season",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/PassInfo"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists all passes for a season",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a pass for a draft season.",
+        "operationId": "createPass",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/PassCreate"
+            },
+            "description": "Pass configuration to create."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created pass",
+            "schema": {
+              "$ref": "#/definitions/PassInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49121 (Default language [{language}] required in localizations)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 49142 (Pass item does not exist in the store of namespace [{namespace}]), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}]), 49174 (Pass [{code}] already exists in the season)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a pass for a season",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "49121": "Default language [{language}] required in localizations",
+          "49142": "Pass item does not exist in the store of namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]",
+          "49174": "Pass [{code}] already exists in the season"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [CREATE]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/create"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/passes/{code}": {
+      "delete": {
+        "description": "Permanently deletes a pass. Requires the season to be in DRAFT status.",
+        "operationId": "deletePass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Pass code identifying the pass to delete."
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete pass successfully"
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49145 (Pass [{code}] does not exist), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Season is not updatable in status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a pass permanently",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49145": "Pass [{code}] does not exist",
+          "49171": "Season is not updatable in status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [DELETE]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/delete"
+      },
+      "get": {
+        "description": "Retrieves a pass for the specified season.",
+        "operationId": "getPass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Pass code identifying the pass to retrieve."
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Pass details",
+            "schema": {
+              "$ref": "#/definitions/PassInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 49145 (Pass [{code}] does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a pass by code",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49145": "Pass [{code}] does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/get"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates a pass. Requires the season to be in DRAFT status.",
+        "operationId": "updatePass",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Pass code identifying the pass to update."
+          },
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/PassUpdate"
+            },
+            "description": "Pass fields to update."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated pass",
+            "schema": {
+              "$ref": "#/definitions/PassInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49121 (Default language [{language}] required in localizations)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49145 (Pass [{code}] does not exist), 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 49142 (Pass item does not exist in the store of namespace [{namespace}]), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a pass",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "49121": "Default language [{language}] required in localizations",
+          "49142": "Pass item does not exist in the store of namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49145": "Pass [{code}] does not exist",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/update"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/publish": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Publishes a draft season. Each namespace may have at most one published season at a time.",
+        "operationId": "publishSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to publish."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Published season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49121 (Default language [{language}] required in localizations)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 30142 (Published store does not exist in namespace [{namespace}]), 49141 (Tier item does not exist in the store of namespace [{namespace}]), 49142 (Pass item does not exist in the store of namespace [{namespace}]), 30341 (Item [{itemId}] does not exist in namespace [{namespace}]), 36141 (Currency [{currencyCode}] does not exist in namespace [{namespace}]), 49144 (Reward [{code}] does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}]), 49172 (Season is already ended), 49175 (Published season already exists in namespace [{namespace}]), 49176 (Rewards are not provided), 49177 (Passes are not provided), 49178 (Tiers are not provided), 49189 (Duplicate season name [{name}] for publishing in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Publishes a season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "30142": "Published store does not exist in namespace [{namespace}]",
+          "30341": "Item [{itemId}] does not exist in namespace [{namespace}]",
+          "36141": "Currency [{currencyCode}] does not exist in namespace [{namespace}]",
+          "49121": "Default language [{language}] required in localizations",
+          "49141": "Tier item does not exist in the store of namespace [{namespace}]",
+          "49142": "Pass item does not exist in the store of namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist",
+          "49171": "Invalid season status [{status}]",
+          "49172": "Season is already ended",
+          "49175": "Published season already exists in namespace [{namespace}]",
+          "49176": "Rewards are not provided",
+          "49177": "Passes are not provided",
+          "49178": "Tiers are not provided",
+          "49189": "Duplicate season name [{name}] for publishing in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/publish"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/retire": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retires a published season. Fails if the season end date has not passed, unless force is true.",
+        "operationId": "retireSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to retire."
+          },
+          {
+            "default": false,
+            "in": "query",
+            "name": "force",
+            "required": false,
+            "type": "boolean",
+            "x-omitempty": false,
+            "description": "When true, retires the season even if it has not ended. Defaults to false."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Retired season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}]), 49181 (Season has not ended)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retires a published season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]",
+          "49181": "Season has not ended"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/retire"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/rewards": {
+      "get": {
+        "description": "Lists all rewards for a season. Supports offset/limit pagination.",
+        "operationId": "queryRewards",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "type": "string",
+            "description": "Filters rewards by name. Performs a partial match on the reward name."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of rewards for the season",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/RewardInfo"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists all rewards for a season",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/rewards/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a reward for a draft season.",
+        "operationId": "createReward",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/RewardCreate"
+            },
+            "description": "Reward configuration to create."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created reward",
+            "schema": {
+              "$ref": "#/definitions/RewardInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49143 (Item type not match)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 30341 (Item [{itemId}] does not exist in namespace [{namespace}]), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 36141 (Currency [{currencyCode}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}]), 49173 (Reward [{code}] already exists in the season)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a reward for a season",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "30341": "Item [{itemId}] does not exist in namespace [{namespace}]",
+          "36141": "Currency [{currencyCode}] does not exist in namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]",
+          "49173": "Reward [{code}] already exists in the season"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [CREATE]"
+        },
+        "x-operationId": "season-pass/admin/rewards/v1/create"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/rewards/{code}": {
+      "delete": {
+        "description": "Permanently deletes a reward. Requires the season to be in DRAFT status.",
+        "operationId": "deleteReward",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Reward code identifying the reward to delete."
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete reward successfully"
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49144 (Reward [{code}] does not exist), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Season is not updatable in status [{status}]), 49179 (Reward [{code}] is in use)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a reward permanently",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist",
+          "49171": "Season is not updatable in status [{status}]",
+          "49179": "Reward [{code}] is in use"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [DELETE]"
+        },
+        "x-operationId": "season-pass/admin/rewards/v1/delete"
+      },
+      "get": {
+        "description": "Retrieves a reward for the specified season.",
+        "operationId": "getReward",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Reward code identifying the reward to retrieve."
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Reward details",
+            "schema": {
+              "$ref": "#/definitions/RewardInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 49144 (Reward [{code}] does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a reward by code",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/rewards/v1/get"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates a reward. Requires the season to be in DRAFT status.",
+        "operationId": "updateReward",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "type": "string",
+            "description": "Reward code identifying the reward to update."
+          },
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/RewardUpdate"
+            },
+            "description": "Reward fields to update."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated reward",
+            "schema": {
+              "$ref": "#/definitions/RewardInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed), 49143 (Item type not match)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49144 (Reward [{code}] does not exist), 30141 (Store [{storeId}] does not exist in namespace [{namespace}]), 30341 (Item [{itemId}] does not exist in namespace [{namespace}]), 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 36141 (Currency [{currencyCode}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a reward",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "30141": "Store [{storeId}] does not exist in namespace [{namespace}]",
+          "30341": "Item [{itemId}] does not exist in namespace [{namespace}]",
+          "36141": "Currency [{currencyCode}] does not exist in namespace [{namespace}]",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/rewards/v1/update"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/tiers": {
+      "get": {
+        "description": "Lists tiers for a season. Supports offset/limit pagination.",
+        "operationId": "queryTiers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "format": "int32",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of tiers for the season",
+            "schema": {
+              "$ref": "#/definitions/TierPagingSlicedResult"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists all tiers for a season",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates one or more tiers for a draft season.",
+        "operationId": "createTier",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/TierCreate"
+            },
+            "description": "List of tier configurations to create."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Created tiers",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/Tier"
+              },
+              "type": "array"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 49144 (Reward [{code}] does not exist), 49145 (Pass [{code}] does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates tiers for a season",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist",
+          "49145": "Pass [{code}] does not exist",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [CREATE]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/create"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/tiers/{id}": {
+      "delete": {
+        "description": "Permanently deletes a tier. Requires the season to be in DRAFT status.",
+        "operationId": "deleteTier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the tier to delete."
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Delete tier successfully"
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a tier permanently",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [DELETE]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/delete"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates a tier. Requires the season to be in DRAFT status.",
+        "operationId": "updateTier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the tier to update."
+          },
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/TierInput"
+            },
+            "description": "Tier fields to update."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated tier",
+            "schema": {
+              "$ref": "#/definitions/Tier"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 49144 (Reward [{code}] does not exist), 49145 (Pass [{code}] does not exist), 49146 (Tier does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a tier",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49144": "Reward [{code}] does not exist",
+          "49145": "Pass [{code}] does not exist",
+          "49146": "Tier does not exist",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/update"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/tiers/{id}/reorder": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Reorders a tier within a draft season.",
+        "operationId": "reorderTier",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the tier to reorder."
+          },
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/TierReorder"
+            },
+            "description": "New position for the tier."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Reordered tier",
+            "schema": {
+              "$ref": "#/definitions/Tier"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}]), 49146 (Tier does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "422": {
+            "description": "Request validation failed. Error codes: 20002 (validation error)",
+            "schema": {
+              "$ref": "#/definitions/ValidationErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Moves a tier to a new position",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20002": "validation error",
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49146": "Tier does not exist",
+          "49171": "Invalid season status [{status}]"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/reorder"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/seasons/{seasonId}/unpublish": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Unpublishes a published season. Fails if the season has already started, unless force is true.",
+        "operationId": "unpublishSeason",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1,
+            "description": "Game namespace"
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season to unpublish."
+          },
+          {
+            "default": false,
+            "in": "query",
+            "name": "force",
+            "required": false,
+            "type": "boolean",
+            "x-omitempty": false,
+            "description": "When true, unpublishes the season even if it has already started. Defaults to false."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Unpublished season",
+            "schema": {
+              "$ref": "#/definitions/SeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49143 (Season [{seasonId}] does not exist in namespace [{namespace}])",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49171 (Invalid season status [{status}]), 49180 (Season is already started)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Unpublishes a season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49143": "Season [{seasonId}] does not exist in namespace [{namespace}]",
+          "49171": "Invalid season status [{status}]",
+          "49180": "Season is already started"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/unpublish"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons": {
+      "get": {
+        "description": "Retrieves season data for seasons the user has participated in. Excludes publisher namespaces. Supports offset/limit pagination.",
+        "operationId": "getUserParticipatedSeasons",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "format": "int32",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "User participated season data",
+            "schema": {
+              "$ref": "#/definitions/ListUserSeasonInfoPagingSlicedResult"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a user's participated season data",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/list-participated-seasons"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/exp": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Grants experience points to a user in the current season. Auto-enrolls the user if no active user season exists but a published season is active.",
+        "operationId": "grantUserExp",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/UserExpGrant"
+            },
+            "description": "Experience grant request including the amount and source tag."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated user season progression",
+            "schema": {
+              "$ref": "#/definitions/UserSeasonSummary"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Grants experience points to a user",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/grant-experience"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/passes": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Grants a pass to a user in the current season. Auto-enrolls the user if no active user season exists but a published season is active.",
+        "operationId": "grantUserPass",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/UserPassGrant"
+            },
+            "description": "Pass grant request including the pass code to grant."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated user season data",
+            "schema": {
+              "$ref": "#/definitions/UserSeasonSummary"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Grants a pass to a user",
+        "tags": [
+          "Pass"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/passes/v1/grant"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/passes/ownership/any": {
+      "get": {
+        "description": "Checks whether the user owns any of the specified pass codes in the current season. Intended for internal service communication only.",
+        "operationId": "existsAnyPassByPassCodes",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "collectionFormat": "multi",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "passCodes",
+            "required": false,
+            "type": "array",
+            "description": "List of pass codes to check ownership for."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Pass ownership result",
+            "schema": {
+              "$ref": "#/definitions/Ownership"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Checks ownership of any season pass",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/check-season-ownership"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/progression": {
+      "get": {
+        "description": "Retrieves the current season progression for the specified user. Excludes publisher namespaces.",
+        "operationId": "getCurrentUserSeasonProgression",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user season progression",
+            "schema": {
+              "$ref": "#/definitions/UserSeasonSummary"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49147 (Published season does not exist), 49148 (User season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the current user's season progression",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/get"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/purchasable": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Checks whether the specified pass or tier is purchasable for the user in the current season.",
+        "operationId": "checkSeasonPurchasable",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/UserPurchasable"
+            },
+            "description": "Item to check, including the type (pass or tier) and its code or index."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Request processed successfully."
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49183 (Pass item does not match published season pass), 49184 (Tier item does not match published season tier), 49185 (Season has not started), 49186 (Pass already owned), 49187 (Exceed max tier count)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Checks if a pass or tier is purchasable",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist",
+          "49183": "Pass item does not match published season pass",
+          "49184": "Tier item does not match published season tier",
+          "49185": "Season has not started",
+          "49186": "Pass already owned",
+          "49187": "Exceed max tier count"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/seasons/v1/check-purchaseable"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/reset": {
+      "delete": {
+        "description": "Resets a user's data in the current season. Rewarded entitlements are not revoked. Available in test environments only; not permitted in live namespaces.",
+        "operationId": "resetUserSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "User season data reset successfully"
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Resets user data in the current season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [DELETE]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/reset"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/current/tiers": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Grants a tier to a user in the current season. Auto-enrolls the user if no active user season exists but a published season is active.",
+        "operationId": "grantUserTier",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/UserTierGrant"
+            },
+            "description": "Tier grant request including the number of tiers to grant."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated user season progression",
+            "schema": {
+              "$ref": "#/definitions/UserSeasonSummary"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49148 (User season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Grants a tier to a user",
+        "tags": [
+          "Tier"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/admin/tiers/v1/grant"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/exp/history": {
+      "get": {
+        "description": "Lists the user's experience acquisition history. Defaults to the current active season. Excludes publisher namespaces. Supports offset/limit pagination.",
+        "operationId": "queryUserExpGrantHistory",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "description": "Section active range time start , using ISO 8601 format e.g. yyyy-MM-dd'T'HH:mm:ssZZ",
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "format": "int32",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "format": "int32",
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "description": "If not provide, will query current season",
+            "in": "query",
+            "name": "seasonId",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "description": "Exp grant source",
+            "enum": [
+              "PAID_FOR",
+              "SWEAT"
+            ],
+            "in": "query",
+            "name": "source",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "Exp grant tags",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "tags",
+            "required": false,
+            "type": "array"
+          },
+          {
+            "description": "Section active range time end, using ISO 8601 format e.g. yyyy-MM-dd'T'HH:mm:ssZZ",
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated experience acquisition history",
+            "schema": {
+              "$ref": "#/definitions/ExpGrantHistoryPagingSlicedResult"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists a user's season experience acquisition history",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/get-experience-history"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/exp/history/tags": {
+      "get": {
+        "description": "Lists the reason tags used in the user's experience acquisition history. Defaults to the current active season.",
+        "operationId": "queryUserExpGrantHistoryTag",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "description": "If not provide, will query current season",
+            "in": "query",
+            "name": "seasonId",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of experience history reason tags",
+            "schema": {
+              "$ref": "#/definitions/ReasonTagsResult"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists reason tags for a user's experience history",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/list-experience-history-tags"
+      }
+    },
+    "/seasonpass/admin/namespaces/{namespace}/users/{userId}/seasons/{seasonId}/data": {
+      "get": {
+        "description": "Retrieves season data for the specified user and season. Excludes publisher namespaces.",
+        "operationId": "getUserSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "User season data",
+            "schema": {
+              "$ref": "#/definitions/ClaimableUserSeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49148 (User season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a user's data for a specific season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "ADMIN:NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/admin/progress/v1/get-season"
+      }
+    },
+    "/seasonpass/public/namespaces/{namespace}/seasons/current": {
+      "get": {
+        "description": "Retrieves the current published season for the namespace, with fields localized to the requested language.",
+        "operationId": "publicGetCurrentSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "type": "string",
+            "description": "BCP 47 language tag for localizing season content. Defaults to the season's default language."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current published season",
+            "schema": {
+              "$ref": "#/definitions/LocalizedSeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "401": {
+            "description": "Unauthorized. Error codes: 20001 (Unauthorized)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the current published season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20001": "Unauthorized",
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist"
+        },
+        "x-operationId": "season-pass/public/seasons/v1/get-current"
+      }
+    },
+    "/seasonpass/public/namespaces/{namespace}/users/{userId}/seasons/current/data": {
+      "get": {
+        "description": "Retrieves the current season data for the user. Auto-enrolls the user if no active user season exists but a published season is active.",
+        "operationId": "publicGetCurrentUserSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user season data",
+            "schema": {
+              "$ref": "#/definitions/ClaimableUserSeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49148 (User season does not exist), 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the current user's season data",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49147": "Published season does not exist",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/public/progress/v1/get-current-season"
+      }
+    },
+    "/seasonpass/public/namespaces/{namespace}/users/{userId}/seasons/current/rewards": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Claims a reward for the specified tier in the current season.",
+        "operationId": "publicClaimUserReward",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          },
+          {
+            "in": "body",
+            "name": "body",
+            "required": false,
+            "schema": {
+              "$ref": "#/definitions/UserRewardClaim"
+            },
+            "description": "Reward claim request including the tier index and pass code."
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated user season data",
+            "schema": {
+              "$ref": "#/definitions/ClaimableRewards"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 49124 (Manual claim not supported), 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49144 (Reward [{code}] does not exist), 49148 (User season does not exist), 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "409": {
+            "description": "Conflict. Error codes: 49182 (Reward is already claimed), 49188 (Reward is claiming)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Claims a tier reward",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49124": "Manual claim not supported",
+          "49144": "Reward [{code}] does not exist",
+          "49147": "Published season does not exist",
+          "49148": "User season does not exist",
+          "49182": "Reward is already claimed",
+          "49188": "Reward is claiming"
+        },
+        "x-security": {
+          "userPermissions": "NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/public/progress/v1/claim-rewards"
+      }
+    },
+    "/seasonpass/public/namespaces/{namespace}/users/{userId}/seasons/current/rewards/bulk": {
+      "post": {
+        "description": "Claims all unclaimed rewards across all tiers in the current season.",
+        "operationId": "publicBulkClaimUserRewards",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated user season data",
+            "schema": {
+              "$ref": "#/definitions/ClaimableRewards"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 49124 (Manual claim not supported), 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49148 (User season does not exist), 49147 (Published season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Claims all remaining tier rewards",
+        "tags": [
+          "Reward"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49124": "Manual claim not supported",
+          "49147": "Published season does not exist",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [UPDATE]"
+        },
+        "x-operationId": "season-pass/public/progress/v1/bulk-claim-rewards"
+      }
+    },
+    "/seasonpass/public/namespaces/{namespace}/users/{userId}/seasons/{seasonId}/data": {
+      "get": {
+        "description": "Retrieves season data for the specified user and season.",
+        "operationId": "publicGetUserSeason",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "in": "path",
+            "name": "seasonId",
+            "required": true,
+            "type": "string",
+            "description": "Unique identifier of the season."
+          },
+          {
+            "in": "path",
+            "name": "userId",
+            "required": true,
+            "type": "string",
+            "format": "uuid",
+            "description": "AccelByte user ID"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "User season data",
+            "schema": {
+              "$ref": "#/definitions/ClaimableUserSeasonInfo"
+            }
+          },
+          "400": {
+            "description": "Bad request. Error codes: 20026 (publisher namespace not allowed)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          },
+          "404": {
+            "description": "Not found. Error codes: 49148 (User season does not exist)",
+            "schema": {
+              "$ref": "#/definitions/ErrorEntity"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a user's data for a specific season",
+        "tags": [
+          "Season"
+        ],
+        "x-errorCodes": {
+          "20026": "publisher namespace not allowed",
+          "49148": "User season does not exist"
+        },
+        "x-security": {
+          "userPermissions": "NAMESPACE:{namespace}:USER:{userId}:SEASONPASS [READ]"
+        },
+        "x-operationId": "season-pass/public/progress/v1/get-season"
+      }
+    }
+  },
+  "definitions": {
+    "BulkUserProgressionRequest": {
+      "properties": {
+        "userIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "List of user IDs to retrieve season progression for."
+        }
+      },
+      "type": "object",
+      "description": "Request body for bulk-retrieving current season progression."
+    },
+    "ClaimableRewards": {
+      "description": "A DTO object for claimable rewards.",
+      "properties": {
+        "claimingRewards": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "description": "Claiming rewards, zero based tier index as key, rewards per pass as value ",
+          "type": "object"
+        },
+        "toClaimRewards": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "description": "To claim rewards, zero based tier index as key, rewards per pass as value ",
+          "type": "object"
+        }
+      },
+      "required": [
+        "claimingRewards",
+        "toClaimRewards"
+      ],
+      "type": "object"
+    },
+    "ClaimableUserSeasonInfo": {
+      "description": "A DTO object for claimable user season data.",
+      "properties": {
+        "claimingRewards": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "description": "Claiming rewards, zero based tier index as key, rewards per pass as value ",
+          "type": "object"
+        },
+        "cleared": {
+          "description": "Whether cleared all tiers",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "createdAt": {
+          "description": "Creation timestamp for the user season record. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "currentExp": {
+          "description": "Gained exp for current tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "currentTierIndex": {
+          "description": "Current tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "enrolledAt": {
+          "description": "Enroll date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "enrolledPasses": {
+          "description": "List of pass codes the user has enrolled in for this season.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "id": {
+          "description": "Unique identifier for the user season record.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "lastTierIndex": {
+          "description": "Last tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "namespace": {
+          "description": "Namespace the user season belongs to.",
+          "type": "string"
+        },
+        "requiredExp": {
+          "description": "Required exp for current tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "season": {
+          "$ref": "#/definitions/SeasonSummary",
+          "description": "Season summary"
+        },
+        "seasonId": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "toClaimRewards": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "description": "To claim rewards, zero based tier index as key, rewards per pass as value ",
+          "type": "object"
+        },
+        "totalExp": {
+          "description": "Total experience points earned in the season.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalPaidForExp": {
+          "description": "Total paid-for exp",
+          "format": "int64",
+          "type": "integer"
+        },
+        "totalSweatExp": {
+          "description": "Total experience points earned through gameplay activity.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the user season record was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "userId": {
+          "description": "AccelByte user ID of the season participant.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "claimingRewards",
+        "cleared",
+        "createdAt",
+        "currentExp",
+        "currentTierIndex",
+        "enrolledAt",
+        "enrolledPasses",
+        "id",
+        "lastTierIndex",
+        "namespace",
+        "requiredExp",
+        "seasonId",
+        "toClaimRewards",
+        "updatedAt",
+        "userId"
+      ],
+      "type": "object"
+    },
+    "ErrorEntity": {
+      "properties": {
+        "devStackTrace": {
+          "description": "Internal server error stack trace in configured environment",
+          "type": "string"
+        },
+        "errorCode": {
+          "description": "Numeric error code",
+          "format": "int32",
+          "type": "integer"
+        },
+        "errorMessage": {
+          "description": "Human-readable description of the error.",
+          "type": "string"
+        },
+        "messageVariables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Key-value pairs substituted into the error message template.",
+          "type": "object"
+        },
+        "requiredPermission": {
+          "$ref": "#/definitions/Permission"
+        }
+      },
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "type": "object",
+      "description": "Error response envelope containing the error code, message, and optional permission information."
+    },
+    "ExcessStrategy": {
+      "properties": {
+        "currency": {
+          "description": "Virtual currency for grant, required while method is CURRENCY",
+          "type": "string"
+        },
+        "method": {
+          "description": "Method while excess the final tier exp",
+          "enum": [
+            "CURRENCY",
+            "NONE"
+          ],
+          "type": "string"
+        },
+        "percentPerExp": {
+          "description": "Percent per exp, required while method is CURRENCY",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "type": "object",
+      "description": "Strategy for handling experience points earned beyond the final tier. Defines whether to convert excess EXP to virtual currency or discard it."
+    },
+    "ExpGrantHistoryInfo": {
+      "description": "A DTO object for exp grant history details.",
+      "properties": {
+        "createdAt": {
+          "description": "Acquired at",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "grantExp": {
+          "description": "Amount of experience points granted.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "id": {
+          "description": "Unique identifier for the experience grant record.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "namespace": {
+          "description": "Namespace the experience grant belongs to.",
+          "type": "string"
+        },
+        "seasonId": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "source": {
+          "description": "Source that triggered the experience grant.",
+          "enum": [
+            "PAID_FOR",
+            "SWEAT"
+          ],
+          "type": "string"
+        },
+        "tags": {
+          "description": "Reason tags associated with the experience grant.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "userId": {
+          "description": "AccelByte user ID of the recipient.",
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "createdAt",
+        "grantExp",
+        "id",
+        "namespace",
+        "seasonId",
+        "userId"
+      ],
+      "type": "object"
+    },
+    "ExpGrantHistoryPagingSlicedResult": {
+      "properties": {
+        "data": {
+          "description": "List of experience grant history entries.",
+          "items": {
+            "$ref": "#/definitions/ExpGrantHistoryInfo"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/Paging"
+        },
+        "total": {
+          "format": "int64",
+          "type": "integer",
+          "description": "Total number of experience grant history entries matching the query."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object",
+      "description": "Paginated result containing experience grant history entries."
+    },
+    "FieldValidationError": {
+      "properties": {
+        "errorCode": {
+          "type": "string",
+          "description": "Error code identifying the validation failure category.",
+          "example": "20002"
+        },
+        "errorField": {
+          "type": "string",
+          "description": "Name of the field that failed validation."
+        },
+        "errorMessage": {
+          "type": "string",
+          "description": "Human-readable description of the validation error."
+        },
+        "errorValue": {
+          "type": "string",
+          "description": "The value submitted for the field that failed validation."
+        },
+        "messageVariables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object",
+          "description": "Key-value pairs substituted into the error message template."
+        }
+      },
+      "type": "object",
+      "description": "Validation error for a specific field, including the field name, submitted value, and error details."
+    },
+    "FullSeasonInfo": {
+      "description": "A DTO object for season full content.",
+      "properties": {
+        "id": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "images": {
+          "description": "Season artwork for display across different resolutions.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the season belongs to.",
+          "type": "string"
+        },
+        "passes": {
+          "description": "List of passes available in the season.",
+          "items": {
+            "$ref": "#/definitions/PassInfo"
+          },
+          "type": "array"
+        },
+        "rewards": {
+          "additionalProperties": {
+            "$ref": "#/definitions/RewardInfo"
+          },
+          "description": "Map of reward definitions available in the season, keyed by reward code.",
+          "type": "object"
+        },
+        "tiers": {
+          "description": "Ordered list of tier progression levels in the season.",
+          "items": {
+            "$ref": "#/definitions/Tier"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "localizations",
+        "name",
+        "namespace",
+        "passes",
+        "rewards",
+        "tiers"
+      ],
+      "type": "object"
+    },
+    "Image": {
+      "properties": {
+        "as": {
+          "description": "Image for",
+          "type": "string"
+        },
+        "caption": {
+          "description": "Image caption",
+          "type": "string"
+        },
+        "height": {
+          "description": "Image height in pixels.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "imageUrl": {
+          "description": "URL of the full-size image.",
+          "type": "string",
+          "format": "uri"
+        },
+        "smallImageUrl": {
+          "description": "URL of the small-size image.",
+          "type": "string",
+          "format": "uri"
+        },
+        "width": {
+          "description": "Image width in pixels.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "height",
+        "imageUrl",
+        "width"
+      ],
+      "type": "object",
+      "description": "Image asset with dimensions and URLs for standard and small sizes."
+    },
+    "ItemReference": {
+      "description": "A DTO object for item references.",
+      "properties": {
+        "module": {
+          "description": "Module or feature area the item belongs to.",
+          "type": "string"
+        },
+        "references": {
+          "description": "List of item references within the module.",
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ItemReferenceInfo": {
+      "description": "A DTO object for item references info.",
+      "properties": {
+        "references": {
+          "description": "List of item references within this group.",
+          "items": {
+            "$ref": "#/definitions/ItemReference"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ListSeasonInfo": {
+      "description": "A DTO object for listing season info.",
+      "properties": {
+        "createdAt": {
+          "description": "Season creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "defaultLanguage": {
+          "description": "Default language, BCP 47 language tag",
+          "type": "string"
+        },
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the season belongs to.",
+          "type": "string"
+        },
+        "passCodes": {
+          "description": "List of pass codes available in the season.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "publishedAt": {
+          "description": "Season publication timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "status": {
+          "description": "Current status of the season. Valid values: DRAFT, PUBLISHED, RETIRED.",
+          "enum": [
+            "DRAFT",
+            "PUBLISHED",
+            "RETIRED"
+          ],
+          "type": "string"
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "tierItemName": {
+          "description": "Display name of the tier-upgrade ecommerce item.",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the season was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "createdAt",
+        "defaultLanguage",
+        "end",
+        "id",
+        "name",
+        "namespace",
+        "start",
+        "status",
+        "tierItemId",
+        "tierItemName",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "ListSeasonInfoPagingSlicedResult": {
+      "properties": {
+        "data": {
+          "description": "List of seasons returned by the query.",
+          "items": {
+            "$ref": "#/definitions/ListSeasonInfo"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/Paging"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object",
+      "description": "Paginated result containing a list of seasons with basic season info."
+    },
+    "ListUserSeasonInfo": {
+      "description": "A DTO object for listing user season data.",
+      "properties": {
+        "cleared": {
+          "description": "Whether cleared all tiers",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "currentTierIndex": {
+          "description": "Current tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "enrolledAt": {
+          "description": "Enroll date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the user season enrollment record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "lastTierIndex": {
+          "description": "Last tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "namespace": {
+          "description": "Namespace the enrollment belongs to.",
+          "type": "string"
+        },
+        "season": {
+          "$ref": "#/definitions/SeasonSummary",
+          "description": "Season summary"
+        },
+        "seasonId": {
+          "description": "Unique identifier of the season where the user participates.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "userId": {
+          "description": "Unique identifier of the user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "cleared",
+        "currentTierIndex",
+        "enrolledAt",
+        "id",
+        "lastTierIndex",
+        "namespace",
+        "seasonId",
+        "userId"
+      ],
+      "type": "object"
+    },
+    "ListUserSeasonInfoPagingSlicedResult": {
+      "properties": {
+        "data": {
+          "description": "List of user season enrollment records returned by the query.",
+          "items": {
+            "$ref": "#/definitions/ListUserSeasonInfo"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/Paging"
+        },
+        "total": {
+          "format": "int64",
+          "type": "integer",
+          "description": "Total number of user season enrollment records matching the query."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object",
+      "description": "Paginated result containing a list of user season enrollment records."
+    },
+    "Localization": {
+      "properties": {
+        "description": {
+          "description": "description info",
+          "type": "string"
+        },
+        "title": {
+          "description": "Localized display title for the item.",
+          "type": "string"
+        }
+      },
+      "type": "object",
+      "description": "Localization data containing a title and description for a single locale."
+    },
+    "LocalizedPassInfo": {
+      "description": "A DTO object for public user retrieving pass info.",
+      "properties": {
+        "autoEnroll": {
+          "description": "Whether users are automatically enrolled in this pass.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "code": {
+          "description": "Unique code identifying the pass within the season.",
+          "type": "string",
+          "example": "PREMIUM_PASS"
+        },
+        "createdAt": {
+          "description": "Pass creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "description": {
+          "description": "description info",
+          "type": "string"
+        },
+        "displayOrder": {
+          "description": "Display order of the pass within the season.",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images associated with the pass.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "language": {
+          "description": "Language of the localized content. BCP 47 language tag (e.g. en, zh-Hans).",
+          "type": "string",
+          "example": "en, zh-Hans"
+        },
+        "namespace": {
+          "description": "Namespace the pass belongs to.",
+          "type": "string"
+        },
+        "passItemId": {
+          "description": "Identifier of the ecommerce item for this pass.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "seasonId": {
+          "description": "Unique identifier of the season this pass belongs to.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "title": {
+          "description": "Localized display title for the pass.",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the pass was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "autoEnroll",
+        "code",
+        "createdAt",
+        "displayOrder",
+        "language",
+        "namespace",
+        "passItemId",
+        "seasonId",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "LocalizedSeasonInfo": {
+      "description": "A DTO object for public user retrieving season info.",
+      "properties": {
+        "autoClaim": {
+          "description": "Whether auto claim rewards",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "createdAt": {
+          "description": "Season creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "description": {
+          "description": "description info",
+          "type": "string"
+        },
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "images": {
+          "description": "Images associated with the season.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "language": {
+          "description": "Language of the localized content. BCP 47 language tag (e.g. en, zh-Hans).",
+          "type": "string",
+          "example": "en, zh-Hans"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the season belongs to.",
+          "type": "string"
+        },
+        "passCodes": {
+          "description": "List of pass codes available in the season.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "passes": {
+          "description": "Localized pass details available in the season.",
+          "items": {
+            "$ref": "#/definitions/LocalizedPassInfo"
+          },
+          "type": "array"
+        },
+        "publishedAt": {
+          "description": "Season publication timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "rewards": {
+          "additionalProperties": {
+            "$ref": "#/definitions/RewardInfo"
+          },
+          "description": "Rewards available in the season, keyed by reward code.",
+          "type": "object"
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "status": {
+          "description": "Current status of the season. Valid values: DRAFT, PUBLISHED, RETIRED.",
+          "enum": [
+            "DRAFT",
+            "PUBLISHED",
+            "RETIRED"
+          ],
+          "type": "string"
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "tiers": {
+          "description": "Tiers in the season, in ascending order.",
+          "items": {
+            "$ref": "#/definitions/Tier"
+          },
+          "type": "array"
+        },
+        "title": {
+          "description": "Localized display title for the season.",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the season was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "autoClaim",
+        "createdAt",
+        "end",
+        "id",
+        "language",
+        "name",
+        "namespace",
+        "passes",
+        "rewards",
+        "start",
+        "status",
+        "tierItemId",
+        "tiers",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "Ownership": {
+      "properties": {
+        "owned": {
+          "description": "Ownership",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "owned"
+      ],
+      "type": "object",
+      "description": "Indicates whether a user owns a particular pass."
+    },
+    "Paging": {
+      "properties": {
+        "next": {
+          "type": "string",
+          "description": "Cursor pointing to the next page of results. Absent when no further pages exist."
+        },
+        "previous": {
+          "type": "string",
+          "description": "Cursor pointing to the previous page of results. Absent when on the first page."
+        }
+      },
+      "type": "object",
+      "description": "Cursor-based pagination links for navigating result sets."
+    },
+    "PassCreate": {
+      "description": "A DTO object for creating pass API call.",
+      "properties": {
+        "autoEnroll": {
+          "description": "Whether users are automatically enrolled in this pass. Applies to free passes only. Defaults to false.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "code": {
+          "description": "Code, allowed characters from a-z0-9_:- and start/end in alphanumeric, max length is 255",
+          "type": "string",
+          "example": "PREMIUM_PASS"
+        },
+        "displayOrder": {
+          "description": "DisplayOrder for frontend to arrange the pass",
+          "format": "int32",
+          "type": "integer"
+        },
+        "images": {
+          "description": "Images associated with the pass.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "passItemId": {
+          "description": "Identifier of the ecommerce item for this pass.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "code",
+        "displayOrder",
+        "localizations",
+        "passItemId"
+      ],
+      "type": "object"
+    },
+    "PassInfo": {
+      "description": "A DTO object for pass info.",
+      "properties": {
+        "autoEnroll": {
+          "description": "Whether users are automatically enrolled in this pass.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "code": {
+          "description": "Unique code identifying the pass within the season.",
+          "type": "string",
+          "example": "PREMIUM_PASS"
+        },
+        "createdAt": {
+          "description": "Pass creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "displayOrder": {
+          "description": "Display order of the pass within the season.",
+          "type": "string"
+        },
+        "images": {
+          "description": "Images associated with the pass.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "namespace": {
+          "description": "Namespace the pass belongs to.",
+          "type": "string"
+        },
+        "passItemId": {
+          "description": "Identifier of the ecommerce item for this pass.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "passItemName": {
+          "description": "Display name of the ecommerce item for this pass.",
+          "type": "string"
+        },
+        "seasonId": {
+          "description": "Unique identifier of the season this pass belongs to.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the pass was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "autoEnroll",
+        "code",
+        "createdAt",
+        "displayOrder",
+        "localizations",
+        "namespace",
+        "passItemId",
+        "passItemName",
+        "seasonId",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "PassUpdate": {
+      "description": "A DTO object for updating pass API call.",
+      "properties": {
+        "autoEnroll": {
+          "description": "Whether users are automatically enrolled in this pass. Applies to free passes only.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "displayOrder": {
+          "description": "DisplayOrder for frontend to arrange the pass",
+          "format": "int32",
+          "type": "integer"
+        },
+        "images": {
+          "description": "Images associated with the pass.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "passItemId": {
+          "description": "Identifier of the ecommerce item for this pass.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "type": "object"
+    },
+    "Permission": {
+      "properties": {
+        "action": {
+          "format": "int32",
+          "type": "integer",
+          "example": "2 = read, 4 = write",
+          "description": "Action bitmask granted on the resource (e.g. 2 = read, 4 = write)."
+        },
+        "resource": {
+          "type": "string",
+          "description": "Resource identifier the permission applies to."
+        }
+      },
+      "type": "object",
+      "description": "A permission entry defining access to a resource with a specific action bitmask."
+    },
+    "ReasonTagsResult": {
+      "description": "A DTO object for reason tags.",
+      "properties": {
+        "tags": {
+          "description": "List of reason tags associated with the season pass.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "tags"
+      ],
+      "type": "object"
+    },
+    "RewardCreate": {
+      "description": "A DTO object for creating reward API call.",
+      "properties": {
+        "code": {
+          "description": "Code, allowed characters from a-z0-9_:- and start/end in alphanumeric, max length is 255",
+          "type": "string",
+          "example": "REWARD_SWORD_01"
+        },
+        "currency": {
+          "$ref": "#/definitions/RewardCurrency",
+          "description": "Currency, required when reward type is CURRENCY"
+        },
+        "image": {
+          "$ref": "#/definitions/Image",
+          "description": "Thumbnail image displayed for the reward."
+        },
+        "itemId": {
+          "description": "Unique identifier of the item granted as this reward. Required when type is ITEM. The item type must be one of: INGAMEITEM, COINS, BUNDLE.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "quantity": {
+          "description": "Item quantity or Currency amount, default 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "type": {
+          "description": "Type, at current only support ITEM",
+          "enum": [
+            "CURRENCY",
+            "ITEM"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "type"
+      ],
+      "type": "object"
+    },
+    "RewardCurrency": {
+      "description": "A DTO object for reward currency.",
+      "properties": {
+        "currencyCode": {
+          "description": "Currency code, alphabet uppercase",
+          "type": "string",
+          "example": "USD"
+        },
+        "namespace": {
+          "description": "Namespace, allowed values: game namespace or publisher namespace",
+          "type": "string"
+        }
+      },
+      "required": [
+        "currencyCode",
+        "namespace"
+      ],
+      "type": "object"
+    },
+    "RewardInfo": {
+      "description": "A DTO object for reward info.",
+      "properties": {
+        "code": {
+          "description": "Unique code identifying the reward within the season.",
+          "type": "string",
+          "example": "REWARD_SWORD_01"
+        },
+        "currency": {
+          "$ref": "#/definitions/RewardCurrency",
+          "description": "Currency, required when reward type is CURRENCY"
+        },
+        "image": {
+          "$ref": "#/definitions/Image",
+          "description": "Thumbnail image displayed for the reward."
+        },
+        "itemId": {
+          "description": "Unique identifier of the item granted as this reward. Present when type is ITEM.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "itemName": {
+          "description": "Display name of the item granted as this reward. Present when type is ITEM.",
+          "type": "string"
+        },
+        "itemSku": {
+          "description": "SKU of the item granted as this reward. Present when type is ITEM.",
+          "type": "string"
+        },
+        "itemType": {
+          "description": "Item category for this reward. Present when type is ITEM.",
+          "enum": [
+            "APP",
+            "BUNDLE",
+            "CODE",
+            "COINS",
+            "EXTENSION",
+            "INGAMEITEM",
+            "LOOTBOX",
+            "MEDIA",
+            "OPTIONBOX",
+            "SEASON",
+            "SUBSCRIPTION"
+          ],
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the reward belongs to.",
+          "type": "string"
+        },
+        "quantity": {
+          "description": "Item quantity or Currency amount, default 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "seasonId": {
+          "description": "Unique identifier of the season this reward belongs to.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "type": {
+          "description": "Reward category. Valid values: CURRENCY, ITEM.",
+          "enum": [
+            "CURRENCY",
+            "ITEM"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "namespace",
+        "seasonId",
+        "type"
+      ],
+      "type": "object"
+    },
+    "RewardUpdate": {
+      "description": "A DTO object for updating reward API call.",
+      "properties": {
+        "currency": {
+          "$ref": "#/definitions/RewardCurrency",
+          "description": "Currency, required when reward type is CURRENCY"
+        },
+        "image": {
+          "$ref": "#/definitions/Image",
+          "description": "Thumbnail image displayed for the reward."
+        },
+        "itemId": {
+          "description": "Unique identifier of the item granted as this reward. Required when type is ITEM. The item type must be one of: INGAMEITEM, COINS, BUNDLE.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "nullFields": {
+          "description": "List of field names to explicitly set to null in this update.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "quantity": {
+          "description": "Item quantity or Currency amount, default 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "type": {
+          "description": "Type, at current only support ITEM",
+          "enum": [
+            "CURRENCY",
+            "ITEM"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "SeasonCloneRequest": {
+      "description": "A DTO object for clone season API call.",
+      "properties": {
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "end",
+        "name",
+        "start"
+      ],
+      "type": "object"
+    },
+    "SeasonCreate": {
+      "description": "A DTO object for creating season API call.",
+      "properties": {
+        "autoClaim": {
+          "description": "Whether auto claim rewards, default true",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "defaultLanguage": {
+          "description": "Default language, BCP 47 language tag, default is en",
+          "type": "string"
+        },
+        "defaultRequiredExp": {
+          "description": "Default exp required for a tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "draftStoreId": {
+          "description": "Unique identifier of the draft store associated with this season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "excessStrategy": {
+          "$ref": "#/definitions/ExcessStrategy",
+          "description": "Strategy applied when the user's EXP exceeds the final tier threshold. Defaults to NONE."
+        },
+        "images": {
+          "description": "Images associated with the season.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "defaultRequiredExp",
+        "draftStoreId",
+        "end",
+        "localizations",
+        "name",
+        "start",
+        "tierItemId"
+      ],
+      "type": "object"
+    },
+    "SeasonInfo": {
+      "description": "A DTO object for season info.",
+      "properties": {
+        "autoClaim": {
+          "description": "Whether auto claim rewards",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "createdAt": {
+          "description": "Season creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "defaultLanguage": {
+          "description": "Default language, BCP 47 language tag",
+          "type": "string"
+        },
+        "defaultRequiredExp": {
+          "description": "Default required exp for a tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "draftStoreId": {
+          "description": "Unique identifier of the draft store associated with this season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "excessStrategy": {
+          "$ref": "#/definitions/ExcessStrategy",
+          "description": "Strategy applied when the user's EXP exceeds the final tier threshold."
+        },
+        "id": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "images": {
+          "description": "Images associated with the season.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the season belongs to.",
+          "type": "string"
+        },
+        "passCodes": {
+          "description": "List of pass codes available in the season.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "publishedAt": {
+          "description": "Season publication timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "status": {
+          "description": "Current status of the season. Valid values: DRAFT, PUBLISHED, RETIRED.",
+          "enum": [
+            "DRAFT",
+            "PUBLISHED",
+            "RETIRED"
+          ],
+          "type": "string"
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "tierItemName": {
+          "description": "Display name of the tier-upgrade ecommerce item.",
+          "type": "string"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the season was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "autoClaim",
+        "createdAt",
+        "defaultLanguage",
+        "defaultRequiredExp",
+        "draftStoreId",
+        "end",
+        "excessStrategy",
+        "id",
+        "localizations",
+        "name",
+        "namespace",
+        "start",
+        "status",
+        "tierItemId",
+        "tierItemName",
+        "updatedAt"
+      ],
+      "type": "object"
+    },
+    "SeasonSummary": {
+      "description": "A DTO object for season summary.",
+      "properties": {
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "id": {
+          "description": "Unique identifier for the season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "namespace": {
+          "description": "Namespace the season belongs to.",
+          "type": "string"
+        },
+        "passCodes": {
+          "description": "Season pass codes",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "previous": {
+          "$ref": "#/definitions/SeasonSummary",
+          "description": "Previous season, only present in some situation"
+        },
+        "publishedAt": {
+          "description": "Season publication timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "status": {
+          "description": "Current status of the season. Valid values: DRAFT, PUBLISHED, RETIRED.",
+          "enum": [
+            "DRAFT",
+            "PUBLISHED",
+            "RETIRED"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "end",
+        "id",
+        "name",
+        "namespace",
+        "start",
+        "status"
+      ],
+      "type": "object"
+    },
+    "SeasonUpdate": {
+      "description": "A DTO object for updating season API call.",
+      "properties": {
+        "autoClaim": {
+          "description": "Whether auto claim rewards",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "defaultLanguage": {
+          "description": "Default language, BCP 47 language tag",
+          "type": "string"
+        },
+        "defaultRequiredExp": {
+          "description": "Default exp required for a tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "draftStoreId": {
+          "description": "Unique identifier of the draft store associated with this season.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "end": {
+          "description": "End date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "excessStrategy": {
+          "$ref": "#/definitions/ExcessStrategy",
+          "description": "Strategy applied when the user's EXP exceeds the final tier threshold."
+        },
+        "images": {
+          "description": "Images associated with the season.",
+          "items": {
+            "$ref": "#/definitions/Image"
+          },
+          "type": "array"
+        },
+        "localizations": {
+          "additionalProperties": {
+            "$ref": "#/definitions/Localization"
+          },
+          "description": "Localization, {language: localization} map",
+          "type": "object"
+        },
+        "name": {
+          "description": "Name, max length is 127",
+          "type": "string"
+        },
+        "start": {
+          "description": "Start date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "type": "object"
+    },
+    "Tier": {
+      "properties": {
+        "id": {
+          "description": "Tier id, auto generated.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "requiredExp": {
+          "description": "Required exp for tier, it will automatically use season defaultRequiredExp if not set",
+          "format": "int32",
+          "type": "integer"
+        },
+        "rewards": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Rewards unlocked at this tier, keyed by pass code with a list of reward codes as the value.",
+          "type": "object"
+        }
+      },
+      "type": "object",
+      "description": "A single tier within a season, defining the required EXP threshold and rewards unlocked at that tier."
+    },
+    "TierCreate": {
+      "description": "A DTO object for creating tier API call.",
+      "properties": {
+        "index": {
+          "description": "Zero-based index position for the new tier. Use -1 to append to the end. Defaults to -1.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "quantity": {
+          "description": "Create tier quantity, default 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "tier": {
+          "$ref": "#/definitions/TierInput",
+          "description": "Tier content, default null tier"
+        }
+      },
+      "type": "object"
+    },
+    "TierInput": {
+      "description": "A DTO object for tier input.",
+      "properties": {
+        "requiredExp": {
+          "description": "Required exp for tier, it will automatically use season defaultRequiredExp if not set",
+          "format": "int32",
+          "type": "integer"
+        },
+        "rewards": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Rewards for this tier, keyed by pass code with a list of reward codes as the value.",
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "TierPagingSlicedResult": {
+      "properties": {
+        "data": {
+          "description": "List of tiers returned by the query.",
+          "items": {
+            "$ref": "#/definitions/Tier"
+          },
+          "type": "array"
+        },
+        "paging": {
+          "$ref": "#/definitions/Paging"
+        },
+        "total": {
+          "format": "int64",
+          "type": "integer",
+          "description": "Total number of tiers in the season."
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "type": "object",
+      "description": "Paginated result containing a list of season tiers."
+    },
+    "TierReorder": {
+      "properties": {
+        "newIndex": {
+          "description": "Target position for the tier after reordering. Zero-based. Use -1 to move the tier to the end.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "type": "object",
+      "description": "Request body for reordering a tier within the season."
+    },
+    "UserExpGrant": {
+      "description": "A DTO object for granting user exp.",
+      "properties": {
+        "exp": {
+          "description": "Exp to grant",
+          "format": "int32",
+          "type": "integer"
+        },
+        "source": {
+          "description": "Source of the EXP grant. Valid values: PAID_FOR, SWEAT.",
+          "enum": [
+            "PAID_FOR",
+            "SWEAT"
+          ],
+          "type": "string"
+        },
+        "tags": {
+          "description": "Optional tags to associate with this EXP grant for tracking purposes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "UserPassGrant": {
+      "description": "A DTO object for granting user pass.",
+      "properties": {
+        "passCode": {
+          "description": "Pass code, required if passItemId null",
+          "type": "string",
+          "example": "PREMIUM_PASS"
+        },
+        "passItemId": {
+          "description": "Unique identifier of the ecommerce item for this pass. Required when pass code is not provided; ignored when pass code is present.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "type": "object"
+    },
+    "UserPurchasable": {
+      "description": "A DTO object for user purchasable.",
+      "properties": {
+        "passItemId": {
+          "description": "Unique identifier of the ecommerce item linked to this pass.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "tierItemCount": {
+          "description": "Tier item count, default 1",
+          "format": "int32",
+          "type": "integer"
+        },
+        "tierItemId": {
+          "description": "Identifier of the ecommerce item for tier upgrades.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "type": "object"
+    },
+    "UserRewardClaim": {
+      "description": "A DTO object for claiming user reward.",
+      "properties": {
+        "passCode": {
+          "description": "Code of the pass that unlocks this reward.",
+          "type": "string",
+          "example": "PREMIUM_PASS"
+        },
+        "rewardCode": {
+          "description": "Code of the reward to claim.",
+          "type": "string",
+          "example": "REWARD_SWORD_01"
+        },
+        "tierIndex": {
+          "description": "Zero-based index of the tier that unlocked this reward.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "passCode",
+        "rewardCode",
+        "tierIndex"
+      ],
+      "type": "object"
+    },
+    "UserSeasonSummary": {
+      "description": "A DTO object for user season summary.",
+      "properties": {
+        "cleared": {
+          "description": "Whether cleared all tiers",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "createdAt": {
+          "description": "User season enrollment creation timestamp. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "currentExp": {
+          "description": "Gained exp for current tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "currentTierIndex": {
+          "description": "Current tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "enrolledAt": {
+          "description": "Enroll date time",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "enrolledPasses": {
+          "description": "Pass codes the user participates in for this season.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "id": {
+          "description": "Unique identifier for the user season enrollment record.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "lastTierIndex": {
+          "description": "Last tier index, zero based",
+          "format": "int32",
+          "type": "integer"
+        },
+        "namespace": {
+          "description": "Namespace the enrollment belongs to.",
+          "type": "string"
+        },
+        "requiredExp": {
+          "description": "Required exp for current tier",
+          "format": "int32",
+          "type": "integer"
+        },
+        "seasonId": {
+          "description": "Unique identifier of the season where the user participates.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "updatedAt": {
+          "description": "Timestamp when the enrollment record was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "userId": {
+          "description": "Unique identifier of the user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "namespace",
+        "userId"
+      ],
+      "type": "object"
+    },
+    "UserTierGrant": {
+      "description": "A DTO object for granting user tier.",
+      "properties": {
+        "count": {
+          "description": "Count to grant",
+          "format": "int32",
+          "type": "integer"
+        },
+        "source": {
+          "description": "Source of the tier grant. Valid values: PAID_FOR, SWEAT.",
+          "enum": [
+            "PAID_FOR",
+            "SWEAT"
+          ],
+          "type": "string"
+        },
+        "tags": {
+          "description": "Optional tags to associate with this tier grant for tracking purposes.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "ValidationErrorEntity": {
+      "properties": {
+        "errorCode": {
+          "description": "Numeric error code",
+          "format": "int32",
+          "type": "integer"
+        },
+        "errorMessage": {
+          "description": "Human-readable description of the validation error.",
+          "type": "string"
+        },
+        "errors": {
+          "items": {
+            "$ref": "#/definitions/FieldValidationError"
+          },
+          "type": "array",
+          "description": "List of field-level validation errors."
+        }
+      },
+      "required": [
+        "errorCode",
+        "errorMessage"
+      ],
+      "type": "object",
+      "description": "Error response returned when request validation fails."
+    }
+  },
+  "x-docs": {
+    "alias": "seasonpass",
+    "host": "https://stage.accelbyte.io",
+    "path": "/seasonpass/swagger.json"
+  },
+  "x-version": {
+    "buildBy": "Gradle 8.5",
+    "buildDate": "2026-07-03T02:31:49+00:00",
+    "buildID": "1.27.3",
+    "buildJDK": "21.0.6 (Amazon.com Inc. 21.0.6+7-LTS)",
+    "buildOS": "Linux amd64 6.1.144-170.251.amzn2023.x86_64",
+    "gitBranchName": "release-candidate",
+    "gitHash": "220229ee35",
+    "gitTag": "1.27.3",
+    "name": "justice-seasonpass-service",
+    "realm": "staging",
+    "version": "1.27.3",
+    "version-roles-seeding": "1.2.37"
+  }
+}

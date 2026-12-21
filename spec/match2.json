@@ -1,0 +1,5116 @@
+{
+  "host": "demo.accelbyte.io",
+  "info": {
+    "description": "Justice Matchmaking Service",
+    "title": "Justice Match Service v2",
+    "version": "2.42.3"
+  },
+  "schemes": [
+    "https"
+  ],
+  "externalDocs": {
+    "description": "API Docs",
+    "url": "https://stage.accelbyte.io/match2/apidocs"
+  },
+  "securityDefinitions": {
+    "authorization": {
+      "in": "header",
+      "name": "Authorization",
+      "type": "apiKey"
+    }
+  },
+  "swagger": "2.0",
+  "paths": {
+    "/healthz": {
+      "get": {
+        "operationId": "GetHealthcheckInfo",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "matchmaking/public/internal/v1/check-health",
+        "summary": "Checks service health",
+        "description": "Checks whether the Match2 service is running and reachable. Returns a 200 response with no body when healthy."
+      }
+    },
+    "/match2/healthz": {
+      "get": {
+        "operationId": "GetHealthcheckInfoV1",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Service is healthy"
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "matchmaking/public/internal/v1/check-health-info",
+        "summary": "Checks service health",
+        "description": "Checks whether the Match2 service is running and reachable. Returns a 200 response with no body when healthy."
+      }
+    },
+    "/match2/v1/admin/config/log": {
+      "get": {
+        "description": "Returns the log configuration for the service.",
+        "operationId": "adminGetLogConfig",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Current log configuration",
+            "schema": {
+              "$ref": "#/definitions/logconfig.Configuration"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the log configuration",
+        "tags": [
+          "Config"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:CONFIG:LOG [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/get-log"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates the log configuration for the service.",
+        "operationId": "adminPatchUpdateLogConfig",
+        "parameters": [
+          {
+            "description": "Log configuration fields to update. Omit any fields you want to leave unchanged.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/logconfig.Configuration"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated log configuration",
+            "schema": {
+              "$ref": "#/definitions/logconfig.Configuration"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates the log configuration",
+        "tags": [
+          "Config"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:CONFIG:LOG [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/update-log"
+      }
+    },
+    "/match2/v1/admin/namespaces/{namespace}/playfeatureflag": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Delete matchmaking Play Feature Flag.\nDeleting the current namespace's custom config only removes it from the database, the system will then use the environment variable defined in the ConfigMap instead.",
+        "operationId": "adminDeletePlayFeatureFlag",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Play feature flag deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes the play feature flag for the namespace",
+        "tags": [
+          "PlayFeatureFlag",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:PLAYFEATUREFLAG [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/feature-flags/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the matchmaking play feature flag for the namespace.",
+        "operationId": "adminGetPlayFeatureFlag",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Play feature flag configuration for the namespace",
+            "schema": {
+              "$ref": "#/definitions/models.PlayFeatureFlag"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the play feature flag for the namespace",
+        "tags": [
+          "PlayFeatureFlag",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:PLAYFEATUREFLAG [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/feature-flags/v1/get"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates or updates the play feature flag configuration for the namespace.",
+        "operationId": "adminUpsertPlayFeatureFlag",
+        "parameters": [
+          {
+            "description": "Play feature flag settings to create or update for the namespace.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.PlayFeatureFlag"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Play feature flag configuration",
+            "schema": {
+              "$ref": "#/definitions/models.PlayFeatureFlag"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates or updates the play feature flag for the namespace",
+        "tags": [
+          "PlayFeatureFlag",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:PLAYFEATUREFLAG [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/feature-flags/v1/update"
+      }
+    },
+    "/match2/v1/admin/namespaces/{namespace}/xray/config": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves the X-Ray analytics configuration for the namespace.",
+        "operationId": "adminGetXRayConfig",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "X-Ray configuration for the namespace",
+            "schema": {
+              "$ref": "#/definitions/models.XRayConfigHttpResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the X-Ray configuration for the namespace",
+        "tags": [
+          "XRay Config",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:XRAY [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/xray-config/v1/get"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates the X-Ray analytics configuration for the namespace.",
+        "operationId": "adminUpdateXRayConfig",
+        "parameters": [
+          {
+            "description": "X-Ray configuration fields to update for the namespace.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/models.XRayConfigHttpUpdateRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "X-Ray configuration updated"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates the X-Ray configuration for the namespace",
+        "tags": [
+          "XRay Config",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:XRAY [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/xray-config/v1/update"
+      }
+    },
+    "/match2/v1/config": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists matchmaking configurations across all namespaces. Only includes namespaces with a custom configuration applied.",
+        "operationId": "adminGetAllConfigV1",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Matchmaking configurations for all namespaces",
+            "schema": {
+              "$ref": "#/definitions/api.NamespaceConfigList"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists matchmaking configurations for all namespaces",
+        "tags": [
+          "Config",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:*:MATCHMAKING:CONFIG [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/list"
+      }
+    },
+    "/match2/v1/config/namespaces/{namespace}": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the matchmaking configuration for the namespace.",
+        "operationId": "adminGetConfigV1",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Matchmaking configuration for the namespace",
+            "schema": {
+              "$ref": "#/definitions/configmodels.NamespaceConfig"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves the matchmaking configuration for the namespace",
+        "tags": [
+          "Config",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:CONFIG [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/get"
+      },
+      "patch": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Partially updates the matchmaking configuration for the namespace. Only fields included in the update take effect; omitted fields are left unchanged.",
+        "operationId": "adminPatchConfigV1",
+        "parameters": [
+          {
+            "description": "Matchmaking configuration fields to update. Omit any fields you want to leave unchanged.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.PatchNamespaceConfigRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated matchmaking configuration for the namespace",
+            "schema": {
+              "$ref": "#/definitions/configmodels.NamespaceConfig"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates the matchmaking configuration for the namespace",
+        "tags": [
+          "Config",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:CONFIG [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/update"
+      }
+    },
+    "/match2/v1/environment-variables": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists all environment variables available to the service.",
+        "operationId": "EnvironmentVariableList",
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "List of environment variables",
+            "schema": {
+              "$ref": "#/definitions/api.ListEnvironmentVariablesResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists environment variables",
+        "tags": [
+          "Environment-Variables",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:MATCHMAKING:CONFIGURATION:ENVIRONMENTVARIABLE [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/config/v1/list-environment-variables"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/backfill": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Queries backfill tickets in the namespace. Supports filtering by active status, match pool, time range, session ID, player ID, and region. Pagination is offset-based using the limit and offset parameters.",
+        "operationId": "AdminQueryBackfill",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Beginning of backfill ticket creation time range in RFC 3339 format e.g. 2022-10-21T07:20:50Z",
+            "format": "date-time",
+            "in": "query",
+            "name": "fromTime",
+            "type": "string",
+            "x-nullable": true
+          },
+          {
+            "description": "Whether to filter to only active backfill tickets. Omit to return both active and inactive.",
+            "in": "query",
+            "name": "isActive",
+            "type": "boolean",
+            "x-omitempty": false
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Name of the match pool to filter backfill tickets by.",
+            "in": "query",
+            "name": "matchPool",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer",
+            "default": 0
+          },
+          {
+            "description": "Player ID of the backfilled session (WARNING: slow)",
+            "in": "query",
+            "name": "playerID",
+            "type": "string"
+          },
+          {
+            "description": "Preferred region of the backfilled session (WARNING: slow)",
+            "in": "query",
+            "name": "region",
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Unique identifier of the backfill session to filter by.",
+            "in": "query",
+            "name": "sessionID",
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "End of backfill ticket creation time range in RFC 3339 format e.g. 2022-10-21T07:20:50Z",
+            "format": "date-time",
+            "in": "query",
+            "name": "toTime",
+            "type": "string",
+            "x-nullable": true
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of backfill tickets",
+            "schema": {
+              "$ref": "#/definitions/api.ListBackfillQueryResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Queries backfill tickets in the namespace",
+        "tags": [
+          "Backfill",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/backfill/v1/search"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a backfill ticket for the specified namespace.",
+        "operationId": "CreateBackfill",
+        "parameters": [
+          {
+            "description": "Backfill ticket to create, specifying the match pool and session ID.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.BackFillCreateRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Backfill ticket created",
+            "schema": {
+              "$ref": "#/definitions/api.BackfillCreateResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a backfill ticket",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/create"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/backfill/proposal": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the current backfill proposal for the specified namespace.",
+        "operationId": "GetBackfillProposal",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Unique identifier of the game session to retrieve a backfill proposal for.",
+            "in": "query",
+            "name": "sessionID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Backfill proposal with proposed teams and tickets",
+            "schema": {
+              "$ref": "#/definitions/api.BackfillProposalResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a backfill proposal for the session",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/get-proposal"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/backfill/{backfillID}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an existing backfill ticket.",
+        "operationId": "DeleteBackfill",
+        "parameters": [
+          {
+            "description": "Unique identifier of the backfill ticket to delete.",
+            "in": "path",
+            "name": "backfillID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Backfill ticket deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a backfill ticket",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a backfill ticket by its ID.",
+        "operationId": "GetBackfill",
+        "parameters": [
+          {
+            "description": "Unique identifier of the backfill ticket to retrieve.",
+            "in": "path",
+            "name": "backfillID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Backfill ticket details",
+            "schema": {
+              "$ref": "#/definitions/api.BackfillGetResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a backfill ticket by ID",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/get"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/backfill/{backfillID}/proposal/accept": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Accepts a backfill proposal for the specified backfill ticket. Use **acceptedTicketIds** to selectively accept specific tickets; the matchmaker rejects and reactivates any unlisted tickets for future proposals. Omit **acceptedTicketIds** or leave it nil to accept all tickets in the proposal.",
+        "operationId": "AcceptBackfill",
+        "parameters": [
+          {
+            "description": "Acceptance request specifying which ticket IDs to accept and whether to stop the backfill ticket.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.BackFillAcceptRequest"
+            }
+          },
+          {
+            "description": "Unique identifier of the backfill ticket whose proposal to accept.",
+            "in": "path",
+            "name": "backfillID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated game session after accepting the backfill proposal",
+            "schema": {
+              "$ref": "#/definitions/models.GameSession"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Accepts a backfill proposal",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/accept"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/backfill/{backfillID}/proposal/reject": {
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Rejects the current backfill proposal for the specified namespace.",
+        "operationId": "RejectBackfill",
+        "parameters": [
+          {
+            "description": "Rejection request specifying the proposal ID and whether to stop the backfill ticket.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.backFillRejectRequest"
+            }
+          },
+          {
+            "description": "Unique identifier of the backfill ticket whose proposal to reject.",
+            "in": "path",
+            "name": "backfillID",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Backfill proposal rejected"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Rejects a backfill proposal",
+        "tags": [
+          "Backfill",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:BACKFILL [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/backfill/v1/reject"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-functions": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists match functions registered in the namespace. Pagination is offset-based using the limit and offset query parameters.",
+        "operationId": "MatchFunctionList",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of match functions",
+            "schema": {
+              "$ref": "#/definitions/api.ListMatchFunctionsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists match functions in the namespace",
+        "tags": [
+          "Match-Functions",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:FUNCTIONS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-functions/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a new matchmaking function.",
+        "operationId": "CreateMatchFunction",
+        "parameters": [
+          {
+            "description": "Match function to create, specifying the function name and service URL.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.MatchFunctionRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Match function created"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a match function",
+        "tags": [
+          "Match-Functions",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:FUNCTIONS [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-functions/v1/create"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-functions/{name}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an existing match function.",
+        "operationId": "DeleteMatchFunction",
+        "parameters": [
+          {
+            "description": "Name of the match function",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Match function deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a match function",
+        "tags": [
+          "Match-Functions",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:FUNCTIONS [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-functions/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns a custom match function by its name.",
+        "operationId": "MatchFunctionGet",
+        "parameters": [
+          {
+            "description": "Name of the custom match function",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Match function configuration",
+            "schema": {
+              "$ref": "#/definitions/api.MatchFunctionConfig"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves a match function by name",
+        "tags": [
+          "Match-Functions",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:FUNCTIONS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-functions/v1/get"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates an existing matchmaking function.",
+        "operationId": "UpdateMatchFunction",
+        "parameters": [
+          {
+            "description": "Updated match function configuration, specifying the function name and service URL.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.MatchFunctionRequest"
+            }
+          },
+          {
+            "description": "Name of the match function",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated match function configuration",
+            "schema": {
+              "$ref": "#/definitions/api.MatchFunctionConfig"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a match function",
+        "tags": [
+          "Match-Functions",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:FUNCTIONS [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-functions/v1/update"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists matchmaking pools in the namespace. Pagination is offset-based using the limit and offset query parameters.",
+        "operationId": "MatchPoolList",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Match Pool name",
+            "in": "query",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of match pools",
+            "schema": {
+              "$ref": "#/definitions/api.ListMatchPoolsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists match pools in the namespace",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a new matchmaking pool.\n\nA pool operates independently of other pools — tickets only match with other tickets in the same pool. Each pool has its own matchmaking rules and logic.\n\n`ticket_expiration_seconds` and `backfill_ticket_expiration_seconds` default to 300 seconds (5 minutes) if not provided.\n\nMatch Function specifies the name of the match logic server that matchmaking refers to. By default, \"default\" and \"basic\" are available. Match Function serves as the reference value for Match Function Overrides when not explicitly set.\n\nTo use the matchmaking service default match logic, specify it in match_function_overrides. Example:\n{\n\"match_function\": \"custom\",\n\"match_function_overrides\": {\n\"validation\": [\"default\",\"custom\"],\n\"make_matches\": \"default\"\n}\n}",
+        "operationId": "CreateMatchPool",
+        "parameters": [
+          {
+            "description": "Match pool configuration including rules, match function, and timeout settings.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.MatchPool"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Match pool created"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/create"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools/{pool}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an existing matchmaking pool.",
+        "operationId": "DeleteMatchPool",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Match pool deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns configuration and details for the specified match pool.",
+        "operationId": "MatchPoolDetails",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Match pool details",
+            "schema": {
+              "$ref": "#/definitions/api.MatchPool"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves details for a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/get"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates an existing matchmaking pool.\n\nticket_expiration_seconds and backfill_ticket_expiration_seconds default to 300 seconds (5 minutes) if not provided.\n\nMatch Function specifies the name of the match logic server that matchmaking refers to. By default, \"default\" and \"basic\" are available. Match Function serves as the reference value for Match Function Overrides when not explicitly set.\n\nTo use the matchmaking service default match logic, specify it in match_function_overrides. Example:\n{\n\"match_function\": \"custom\",\n\"match_function_overrides\": {\n\"validation\": [\"default\",\"custom\"],\n\"make_matches\": \"default\"\n}\n}",
+        "operationId": "UpdateMatchPool",
+        "parameters": [
+          {
+            "description": "Updated match pool configuration including rules, match function, and timeout settings.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.MatchPoolConfig"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated match pool configuration",
+            "schema": {
+              "$ref": "#/definitions/api.MatchPool"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/update"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools/{pool}/metrics": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns metrics for the specified match pool. The result includes queueTime in seconds.",
+        "operationId": "MatchPoolMetric",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Match pool metrics",
+            "schema": {
+              "$ref": "#/definitions/api.TicketMetricResultRecord"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves metrics for a match pool",
+        "tags": [
+          "Match-Pools",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL:METRICS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-pools/v1/get-metric"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools/{pool}/metrics/external-failure": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Records metrics for an external flow failure in the specified match pool.",
+        "operationId": "PostMatchErrorMetric",
+        "parameters": [
+          {
+            "description": "External failure metric record specifying the failure type (connectDS or getExternalDS).",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.ExternalFailureMetricRecord"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "External failure metric recorded"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Records an external flow failure metric for a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL:METRICS [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/create-error-metric"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools/{pool}/metrics/player": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns player metrics for the specified match pool.",
+        "operationId": "GetPlayerMetric",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Player count metrics for the match pool",
+            "schema": {
+              "$ref": "#/definitions/api.PlayerMetricRecord"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves player metrics for a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:POOL:METRICS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/get-user-metric"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-pools/{pool}/tickets": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves the current tickets in the matchmaking queue for a match pool. Returns the count and details for each queued ticket. Pagination is offset-based using the limit and offset query parameters.",
+        "operationId": "adminGetMatchPoolTickets",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Tickets currently in the match pool queue",
+            "schema": {
+              "$ref": "#/definitions/api.ListMatchPoolTicketsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves tickets in the queue for a match pool",
+        "tags": [
+          "Match-Pools",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "ADMIN:NAMESPACE:{namespace}:MATCHMAKING:POOL:TICKETS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/match-pools/v1/list-tickets"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-tickets": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a new request for matchmaking.\n\nCross Platform: Allow player to play game with \"all\" registered platforms.\n1. You can enable Cross Platform through session service or create match ticket.\na. via ticket: specify several cross_platform on create match ticket attributes. **[DEPRECATED]** client should not send from attribute; the backend populates `cross_platform` automatically.\nThis value will override player attributes in session service. e.g. cross_platform:[xbox,psn,steam]\nb. via session service: set player/party cross_platform attributes.\nc. Enable match options ruleset with name cross_platform and type \"all\".\n```\n{\n\"name\": \"co-op\",\n\"data\": {\n\"alliance\": {\n\"min_number\": 1,\n\"max_number\": 1,\n\"player_min_number\": 1,\n\"player_max_number\": 4\n},\n\"match_options\": {\n\"options\": [\n{\"name\": \"cross_platform\", \"type\": \"all\"}\n]\n}\n}\n}\n```\n2. Cross Platform can be disabled from the matchpool configuration `crossplay_disabled=true`\n3. When matchpool `crossplay_disabled=false`\n* request attribute cross_platform is empty **[Recommended]**:\n* Matchmaking will consider Party leader `crossplayEnabled` preference or Session attribute `crossplayEnabled` preference.\n* When `crossplayEnabled=true` matchmaking populates `cross_platforms` attributes from [active login methods](/iam/apidocs/#/Third%20Party%20Credential/RetrieveAllActiveThirdPartyLoginPlatformCredentialPublicV3), otherwise it sets them to the leader's current platform.\n* When `crossplayEnabled=false` matchmaking sets `cross_platforms` attributes to the user's currentPlatform.\n* request attribute cross_platform is not empty **[Not Recommended]**:\n* Cross Platform can be disabled with specify only ONE cross_platform. Current matchmaking use this behavior. e.g. cross_platform:[xbox]\n* Multiple cross_platform values is considered to be crossplay enabled\n4. This behavior only works for Default Matchmaker. Custom matchmaker (custom gRPC matchmaker) need to consider this on its own implementation.\n\nExcludedSessions: allow player to list out game sessions that they want to avoid matching, for example a match that they've recently left or get kicked out from.",
+        "operationId": "CreateMatchTicket",
+        "parameters": [
+          {
+            "description": "Matchmaking ticket specifying the match pool, session ID, latencies, and optional attributes.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.MatchTicketRequest"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Matchmaking ticket created",
+            "schema": {
+              "$ref": "#/definitions/api.MatchTicketResponse"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a matchmaking ticket",
+        "tags": [
+          "Match-Tickets",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:TICKET [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-tickets/v1/create"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-tickets/me": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Retrieves matchmaking tickets belonging to the current user. Pagination is offset-based using the limit and offset query parameters.",
+        "operationId": "GetMyMatchTickets",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer",
+            "default": 20
+          },
+          {
+            "description": "Name of the match pool to filter tickets by.",
+            "in": "query",
+            "name": "matchPool",
+            "type": "string"
+          },
+          {
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer",
+            "default": 0
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of the current user's match tickets",
+            "schema": {
+              "$ref": "#/definitions/api.MatchTicketStatuses"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves match tickets for the current user",
+        "tags": [
+          "Match-Tickets",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:TICKET [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-tickets/v1/get-my"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/match-tickets/{ticketid}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an existing matchmaking ticket.",
+        "operationId": "DeleteMatchTicket",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "ID of the match ticket",
+            "in": "path",
+            "name": "ticketid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Match ticket deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "406": {
+            "description": "Not Acceptable",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a matchmaking ticket",
+        "tags": [
+          "Match-Tickets",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:TICKET [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-tickets/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the details of the specified matchmaking ticket.",
+        "operationId": "MatchTicketDetails",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Id of the ticket to get the status of",
+            "in": "path",
+            "name": "ticketid",
+            "required": true,
+            "type": "string",
+            "format": "uuid"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Match ticket details and current status",
+            "schema": {
+              "$ref": "#/definitions/api.MatchTicketStatus"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves details for a match ticket",
+        "tags": [
+          "Match-Tickets",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:TICKET [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-tickets/v1/get"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/rulesets": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Lists rule sets registered in the namespace. Pagination is offset-based using the limit and offset query parameters.",
+        "operationId": "RuleSetList",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "default": 20,
+            "description": "Number of results to return",
+            "in": "query",
+            "name": "limit",
+            "type": "integer"
+          },
+          {
+            "description": "Rule Set name",
+            "in": "query",
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "default": 0,
+            "description": "Number of results to skip for pagination",
+            "in": "query",
+            "name": "offset",
+            "type": "integer"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list of rule sets",
+            "schema": {
+              "$ref": "#/definitions/api.ListRuleSetsResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Lists rule sets in the namespace",
+        "tags": [
+          "Rule-Sets",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:RULES [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/rule-sets/v1/list"
+      },
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Creates a new rule set.\n\nA rule set has a name and contains arbitrary data meaningful to one or more match functions. A match pool uses the name to select the rule set data to send to the match function when matchmaking in that pool.\n\nTo use a custom rule set, set enable_custom_match_function=true. Default: false.\n\nWhen enable_custom_match_function=true, the rule set only checks whether the rule is valid JSON.",
+        "operationId": "CreateRuleSet",
+        "parameters": [
+          {
+            "description": "Rule set to create, including its name and JSON rule data.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.RuleSetPayload"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "201": {
+            "description": "Rule set created"
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Creates a match rule set",
+        "tags": [
+          "Rule-Sets",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:RULES [CREATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/rule-sets/v1/create"
+      }
+    },
+    "/match2/v1/namespaces/{namespace}/rulesets/{ruleset}": {
+      "delete": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Deletes an existing rule set.",
+        "operationId": "DeleteRuleSet",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the rule set",
+            "in": "path",
+            "name": "ruleset",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "204": {
+            "description": "Rule set deleted"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Deletes a rule set",
+        "tags": [
+          "Rule-Sets",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:RULES [DELETE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/rule-sets/v1/delete"
+      },
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns the configuration and details for the specified rule set.",
+        "operationId": "RuleSetDetails",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the rule set",
+            "in": "path",
+            "name": "ruleset",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Rule set details",
+            "schema": {
+              "$ref": "#/definitions/api.RuleSetPayload"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves details for a rule set",
+        "tags": [
+          "Rule-Sets",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:RULES [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/rule-sets/v1/get"
+      },
+      "put": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Updates an existing matchmaking rule set.\n\nTo use a custom rule set, set enable_custom_match_function=true. Default: false.\n\nWhen enable_custom_match_function=true, the rule set only checks whether the rule is valid JSON.",
+        "operationId": "UpdateRuleSet",
+        "parameters": [
+          {
+            "description": "Updated rule set data, including the JSON rule configuration.",
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/api.RuleSetPayload"
+            }
+          },
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match rule set",
+            "in": "path",
+            "name": "ruleset",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Updated rule set",
+            "schema": {
+              "$ref": "#/definitions/api.RuleSetPayload"
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Updates a match rule set",
+        "tags": [
+          "Rule-Sets",
+          "admin"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:RULES [UPDATE]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/admin/rule-sets/v1/update"
+      }
+    },
+    "/match2/v1/public/namespaces/{namespace}/match-pools/{pool}/metrics/player": {
+      "get": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Returns player metrics for the specified match pool.",
+        "operationId": "PublicGetPlayerMetric",
+        "parameters": [
+          {
+            "description": "Game namespace",
+            "in": "path",
+            "name": "namespace",
+            "required": true,
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "description": "Name of the match pool",
+            "in": "path",
+            "name": "pool",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "Player count metrics for the match pool",
+            "schema": {
+              "$ref": "#/definitions/api.PlayerMetricRecord"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/response.Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "summary": "Retrieves player metrics for a match pool",
+        "tags": [
+          "Match-Pools",
+          "public"
+        ],
+        "x-errorCodes": {},
+        "x-security": [
+          {
+            "userPermissions": [
+              "NAMESPACE:{namespace}:MATCHMAKING:POOL:METRICS [READ]"
+            ]
+          }
+        ],
+        "x-operationId": "matchmaking/public/match-pools/v1/get-user-metric"
+      }
+    },
+    "/match2/version": {
+      "get": {
+        "operationId": "versionCheckHandler",
+        "responses": {
+          "200": {
+            "description": "Service version information"
+          }
+        },
+        "security": [
+          {
+            "authorization": []
+          }
+        ],
+        "x-errorCodes": {},
+        "x-operationId": "matchmaking/public/config/v1/get-version",
+        "summary": "Checks the service version",
+        "description": "Returns the current version of the Match2 service."
+      }
+    }
+  },
+  "definitions": {
+    "api.BackFillAcceptRequest": {
+      "properties": {
+        "acceptedTicketIds": {
+          "description": "List of ticket IDs within the proposal to accept. The matchmaker rejects and reactivates any unlisted tickets for future proposals. Omit or set to nil to accept all tickets.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proposalId": {
+          "description": "Unique identifier of the backfill proposal to accept.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "stop": {
+          "description": "Whether to stop the backfill ticket after accepting the proposal.",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "proposalId",
+        "stop"
+      ],
+      "description": "Request body for accepting a backfill proposal, specifying which tickets to accept."
+    },
+    "api.BackFillCreateRequest": {
+      "properties": {
+        "matchPool": {
+          "description": "Name of the match pool to create the backfill ticket for.",
+          "type": "string"
+        },
+        "sessionId": {
+          "description": "Unique identifier of the game session requesting backfill.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "matchPool",
+        "sessionId"
+      ],
+      "description": "Request body for creating a backfill ticket."
+    },
+    "api.BackfillCreateResponse": {
+      "properties": {
+        "id": {
+          "description": "Unique identifier of the created backfill ticket.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "description": "Response returned after successfully creating a backfill ticket."
+    },
+    "api.BackfillGetResponse": {
+      "properties": {
+        "createdAt": {
+          "description": "Timestamp of backfill ticket creation. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "matchPool": {
+          "description": "Name of the match pool the backfill ticket belongs to.",
+          "type": "string"
+        },
+        "matchSessionID": {
+          "description": "Unique identifier of the game session associated with this backfill ticket.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "partialMatch": {
+          "$ref": "#/definitions/api.Match"
+        },
+        "ticketID": {
+          "description": "Unique identifier of the backfill ticket.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        }
+      },
+      "description": "A backfill ticket representing an open slot in an existing game session, awaiting more players."
+    },
+    "api.BackfillProposalResponse": {
+      "properties": {
+        "backfillTicketID": {
+          "description": "Unique identifier of the backfill ticket this proposal belongs to.",
+          "type": "string"
+        },
+        "createdAt": {
+          "description": "Timestamp of backfill proposal creation. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true
+        },
+        "matchPool": {
+          "description": "Name of the match pool for this backfill proposal.",
+          "type": "string"
+        },
+        "matchSessionID": {
+          "description": "Unique identifier of the game session associated with this proposal.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "proposalID": {
+          "description": "Unique identifier of this backfill proposal.",
+          "type": "string"
+        },
+        "proposedTeams": {
+          "description": "Proposed team assignments for the backfill match.",
+          "items": {
+            "$ref": "#/definitions/api.Team"
+          },
+          "type": "array"
+        },
+        "tickets": {
+          "description": "Tickets included in this backfill proposal.",
+          "items": {
+            "$ref": "#/definitions/api.Ticket"
+          },
+          "type": "array"
+        }
+      },
+      "description": "Proposed backfill match for an active backfill ticket."
+    },
+    "api.ExternalFailureMetricRecord": {
+      "properties": {
+        "type": {
+          "description": "The external failure category. Valid values: connectDS, getExternalDS.",
+          "enum": [
+            "connectDS",
+            "getExternalDS"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "description": "Record of an external flow failure metric for a match pool."
+    },
+    "api.ListBackfillQueryResponse": {
+      "properties": {
+        "data": {
+          "description": "List of backfill ticket records.",
+          "items": {
+            "$ref": "#/definitions/api.BackfillGetResponse"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "description": "Paginated list of backfill tickets."
+    },
+    "api.ListEnvironmentVariablesResponse": {
+      "properties": {
+        "data": {
+          "description": "List of environment variable definitions.",
+          "items": {
+            "$ref": "#/definitions/config.EnvironmentVariable"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "description": "List of environment variables and their current values."
+    },
+    "api.ListMatchFunctionsResponse": {
+      "properties": {
+        "configs": {
+          "description": "List of match function configurations.",
+          "items": {
+            "$ref": "#/definitions/api.MatchFunctionConfig"
+          },
+          "type": "array"
+        },
+        "functions": {
+          "description": "List of registered match function names.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "functions",
+        "pagination"
+      ],
+      "description": "Paginated list of match functions."
+    },
+    "api.ListMatchPoolTicketsResponse": {
+      "properties": {
+        "data": {
+          "description": "List of match ticket records currently in the queue.",
+          "items": {
+            "$ref": "#/definitions/matchmaker.MatchTicketRecord"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        },
+        "totalData": {
+          "description": "Total number of tickets currently in the match pool queue.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "data",
+        "totalData"
+      ],
+      "description": "Paginated list of tickets in a match pool queue."
+    },
+    "api.ListMatchPoolsResponse": {
+      "properties": {
+        "data": {
+          "description": "List of match pool records.",
+          "items": {
+            "$ref": "#/definitions/api.MatchPool"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "description": "Paginated list of match pools."
+    },
+    "api.ListRuleSetsResponse": {
+      "properties": {
+        "data": {
+          "description": "List of rule set name records.",
+          "items": {
+            "$ref": "#/definitions/api.MatchRuleSetNameData"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "description": "Paginated list of rule sets."
+    },
+    "api.Match": {
+      "properties": {
+        "backfill": {
+          "description": "Whether backfill created this match.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "clientVersion": {
+          "description": "Client version required for this match.",
+          "type": "string"
+        },
+        "matchAttributes": {
+          "description": "Arbitrary attributes associated with this match, used by the match function.",
+          "type": "object"
+        },
+        "regionPreference": {
+          "description": "Ordered list of preferred regions for the match server.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "serverName": {
+          "description": "Name of the dedicated server assigned to this match.",
+          "type": "string"
+        },
+        "teams": {
+          "description": "Teams assigned in this match.",
+          "items": {
+            "$ref": "#/definitions/api.Team"
+          },
+          "type": "array"
+        },
+        "tickets": {
+          "description": "Matchmaking tickets included in this match.",
+          "items": {
+            "$ref": "#/definitions/api.Ticket"
+          },
+          "type": "array"
+        }
+      },
+      "description": "A completed or in-progress match, including teams, tickets, and server information."
+    },
+    "api.MatchFunctionConfig": {
+      "properties": {
+        "match_function": {
+          "description": "Name of the match function.",
+          "type": "string"
+        },
+        "serviceAppName": {
+          "description": "Name of the service application hosting this match function.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the gRPC service implementing this match function.",
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "match_function",
+        "url"
+      ],
+      "description": "Configuration for a registered match function, including its name and service address."
+    },
+    "api.MatchFunctionOverride": {
+      "properties": {
+        "backfill_matches": {
+          "description": "Match function to use for the backfill matches phase.",
+          "type": "string"
+        },
+        "enrichment": {
+          "description": "Match functions to use for the enrichment phase.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "make_matches": {
+          "description": "Match function to use for the make matches phase.",
+          "type": "string"
+        },
+        "stat_codes": {
+          "description": "Stat codes to fetch for enrichment during matchmaking.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "validation": {
+          "description": "Match functions to use for the validation phase.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "description": "Per-phase match function overrides, allowing custom logic for specific matchmaking stages."
+    },
+    "api.MatchFunctionRequest": {
+      "properties": {
+        "match_function": {
+          "description": "Name of the match function to register.",
+          "type": "string"
+        },
+        "serviceAppName": {
+          "description": "Name of the service application hosting this match function.",
+          "type": "string"
+        },
+        "url": {
+          "description": "URL of the gRPC service implementing this match function.",
+          "type": "string",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "match_function",
+        "url"
+      ],
+      "description": "Request body for creating or updating a match function registration."
+    },
+    "api.MatchPool": {
+      "properties": {
+        "auto_accept_backfill_proposal": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether to automatically accept backfill proposals without requiring explicit player acceptance."
+        },
+        "backfill_proposal_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a backfill proposal expires if not accepted or rejected."
+        },
+        "backfill_ticket_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a backfill ticket expires. Defaults to 300."
+        },
+        "best_latency_calculation_method": {
+          "type": "string",
+          "description": "Method used to calculate the best latency when selecting a region for the match."
+        },
+        "crossplay_disabled": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this pool disables cross-platform play. Defaults to false."
+        },
+        "match_function": {
+          "type": "string",
+          "description": "Name of the match function used for matchmaking in this pool."
+        },
+        "match_function_override": {
+          "$ref": "#/definitions/api.MatchFunctionOverride"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the match pool."
+        },
+        "platform_group_enabled": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this pool enables platform grouping, restricting matches to players on the same platform group."
+        },
+        "rule_set": {
+          "type": "string",
+          "description": "Name of the rule set applied to this match pool."
+        },
+        "session_template": {
+          "type": "string",
+          "description": "Name of the session template used to create game sessions for matches in this pool."
+        },
+        "ticket_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a matchmaking ticket expires. Defaults to 300."
+        }
+      },
+      "required": [
+        "auto_accept_backfill_proposal",
+        "backfill_proposal_expiration_seconds",
+        "backfill_ticket_expiration_seconds",
+        "match_function",
+        "match_function_override",
+        "name",
+        "rule_set",
+        "session_template",
+        "ticket_expiration_seconds"
+      ],
+      "description": "Matchmaking pool configuration, defining rules, match functions, and ticket timeout settings."
+    },
+    "api.MatchPoolConfig": {
+      "properties": {
+        "auto_accept_backfill_proposal": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether to automatically accept backfill proposals without requiring explicit player acceptance."
+        },
+        "backfill_proposal_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a backfill proposal expires if not accepted or rejected."
+        },
+        "backfill_ticket_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a backfill ticket expires. Defaults to 300."
+        },
+        "best_latency_calculation_method": {
+          "type": "string",
+          "description": "Method used to calculate the best latency when selecting a region for the match."
+        },
+        "crossplay_disabled": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this pool disables cross-platform play. Defaults to false."
+        },
+        "match_function": {
+          "type": "string",
+          "description": "Name of the match function used for matchmaking in this pool."
+        },
+        "match_function_override": {
+          "$ref": "#/definitions/api.MatchFunctionOverride"
+        },
+        "platform_group_enabled": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this pool enables platform grouping."
+        },
+        "rule_set": {
+          "type": "string",
+          "description": "Name of the rule set applied to this match pool."
+        },
+        "session_template": {
+          "type": "string",
+          "description": "Name of the session template used to create game sessions for matches in this pool."
+        },
+        "ticket_expiration_seconds": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Number of seconds before a matchmaking ticket expires. Defaults to 300."
+        }
+      },
+      "required": [
+        "auto_accept_backfill_proposal",
+        "backfill_proposal_expiration_seconds",
+        "backfill_ticket_expiration_seconds",
+        "match_function",
+        "match_function_override",
+        "rule_set",
+        "session_template",
+        "ticket_expiration_seconds"
+      ],
+      "description": "Configuration fields for creating or updating a match pool."
+    },
+    "api.MatchRuleSetNameData": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the rule set."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "description": "Name reference for a rule set."
+    },
+    "api.MatchTicketRequest": {
+      "properties": {
+        "attributes": {
+          "description": "Custom attributes for the matchmaking ticket, passed to the match function.",
+          "type": "object"
+        },
+        "excludedSessions": {
+          "description": "List of game session IDs to exclude from match results, such as sessions the player recently left.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "latencies": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Map of region name to player latency in milliseconds, used for region selection.",
+          "type": "object"
+        },
+        "matchPool": {
+          "description": "Name of the match pool to submit this ticket to.",
+          "type": "string"
+        },
+        "sessionID": {
+          "description": "Unique identifier of the game session associated with this ticket.",
+          "type": "string",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "storage": {
+          "description": "Leader session storage",
+          "type": "object"
+        }
+      },
+      "required": [
+        "attributes",
+        "latencies",
+        "matchPool"
+      ],
+      "description": "Request body for creating a matchmaking ticket."
+    },
+    "api.MatchTicketResponse": {
+      "properties": {
+        "matchTicketID": {
+          "description": "Unique identifier of the created matchmaking ticket.",
+          "type": "string"
+        },
+        "queueTime": {
+          "description": "Estimated time in seconds the ticket may spend in the queue.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "matchTicketID",
+        "queueTime"
+      ],
+      "description": "Response returned after successfully creating a matchmaking ticket."
+    },
+    "api.MatchTicketStatus": {
+      "properties": {
+        "isActive": {
+          "description": "Whether the match ticket is currently active in the matchmaking queue.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "matchFound": {
+          "description": "Whether the matchmaker has found a match for this ticket.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "matchPool": {
+          "description": "Name of the match pool where this ticket queues.",
+          "type": "string"
+        },
+        "matchTicketID": {
+          "description": "Unique identifier for the match ticket.",
+          "type": "string"
+        },
+        "proposedProposal": {
+          "$ref": "#/definitions/api.ProposedProposal",
+          "description": "The proposed match returned once the matchmaker finds a match."
+        },
+        "sessionID": {
+          "description": "Unique identifier for the session associated with the matched proposal.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "matchFound",
+        "sessionID"
+      ],
+      "description": "Current status of a match ticket, including match pool assignment, match result, and session details."
+    },
+    "api.MatchTicketStatuses": {
+      "properties": {
+        "data": {
+          "description": "List of match ticket status records.",
+          "items": {
+            "$ref": "#/definitions/api.MatchTicketStatus"
+          },
+          "type": "array"
+        },
+        "pagination": {
+          "$ref": "#/definitions/models.Pagination"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "description": "Paginated list of match ticket status records."
+    },
+    "api.NamespaceConfigList": {
+      "properties": {
+        "configs": {
+          "description": "Namespace configuration entries.",
+          "items": {
+            "$ref": "#/definitions/configmodels.NamespaceConfig"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "configs"
+      ],
+      "description": "List of namespace-level matchmaking configuration records."
+    },
+    "api.Party": {
+      "properties": {
+        "partyID": {
+          "type": "string",
+          "description": "Unique identifier for the party."
+        },
+        "userIDs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "List of user IDs belonging to the party."
+        }
+      },
+      "description": "A group of players queuing together as a single matchmaking unit."
+    },
+    "api.PatchNamespaceConfigRequest": {
+      "properties": {
+        "crossPlatformNoCurrentPlatform": {
+          "description": "Whether to exclude the player's current platform from cross-platform matching.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "extraPlatforms": {
+          "description": "Extra platforms included alongside the login method in the cross-platform attribute.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "matchAnyCommon": {
+          "description": "Whether to match players that share any common platform, rather than requiring an exact platform match.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "platformGroup": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Mapping of platform group names to the list of platform identifiers in each group.",
+          "type": "object"
+        },
+        "xrayMaxWhitelistedUserCount": {
+          "description": "Number of users whitelisted for X-Ray analytics in this namespace.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "description": "Partial update request for namespace-level matchmaking configuration."
+    },
+    "api.PlayerData": {
+      "properties": {
+        "attributes": {
+          "type": "object",
+          "description": "Arbitrary key-value matchmaking attributes for the player."
+        },
+        "partyID": {
+          "type": "string",
+          "description": "Unique identifier for the party this player belongs to."
+        },
+        "playerID": {
+          "type": "string",
+          "description": "Unique identifier for the player."
+        }
+      },
+      "description": "Player-specific data attached to a match ticket, including identity and matchmaking attributes."
+    },
+    "api.PlayerMetricRecord": {
+      "properties": {
+        "playerInQueue": {
+          "description": "Number of players currently waiting in the matchmaking queue.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "playerInQueue"
+      ],
+      "description": "Metric record containing the count of players currently in the matchmaking queue."
+    },
+    "api.ProposedProposal": {
+      "properties": {
+        "backfillID": {
+          "type": "string",
+          "description": "Unique identifier for the backfill proposal, if this is a backfill match."
+        },
+        "proposalID": {
+          "type": "string",
+          "description": "Unique identifier for the match proposal."
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the match proposal."
+        }
+      },
+      "description": "A proposed match returned to a player's ticket when the matchmaker finds a suitable match."
+    },
+    "api.RuleSetPayload": {
+      "properties": {
+        "data": {
+          "description": "Rule set configuration data defining the matchmaking rules and criteria.",
+          "type": "object"
+        },
+        "enable_custom_match_function": {
+          "description": "Whether to enable a custom match function for this rule set instead of the default matchmaking logic.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "name": {
+          "description": "Name of the rule set.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data",
+        "enable_custom_match_function",
+        "name"
+      ],
+      "description": "Data for creating or updating a rule set used to configure matchmaking logic."
+    },
+    "api.Team": {
+      "properties": {
+        "parties": {
+          "items": {
+            "$ref": "#/definitions/api.Party"
+          },
+          "type": "array",
+          "description": "Parties assigned to this team."
+        },
+        "teamID": {
+          "type": "string",
+          "description": "Unique identifier for the team."
+        },
+        "userIDs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "User IDs of all players on this team."
+        }
+      },
+      "description": "A team formed by the matchmaker, consisting of parties and their member players."
+    },
+    "api.Ticket": {
+      "properties": {
+        "createdAt": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": true,
+          "description": "Timestamp of ticket creation. Format: ISO 8601 (RFC 3339)."
+        },
+        "latencies": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object",
+          "description": "Map of region names to the player's measured latency in milliseconds for each region."
+        },
+        "matchPool": {
+          "type": "string",
+          "description": "Name of the match pool where this ticket queues."
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Namespace the ticket belongs to."
+        },
+        "partySessionID": {
+          "type": "string",
+          "description": "Unique identifier for the party session associated with this ticket."
+        },
+        "players": {
+          "items": {
+            "$ref": "#/definitions/api.PlayerData"
+          },
+          "type": "array",
+          "description": "Players included in this ticket, each with their individual matchmaking attributes."
+        },
+        "ticketAttributes": {
+          "type": "object",
+          "description": "Arbitrary key-value attributes attached to the ticket for matchmaking rule evaluation."
+        },
+        "ticketID": {
+          "type": "string",
+          "description": "Unique identifier for the match ticket."
+        }
+      },
+      "description": "A matchmaking ticket representing a player or party's request to join a game session through matchmaking."
+    },
+    "api.TicketMetricResultRecord": {
+      "properties": {
+        "queueTime": {
+          "description": "Total time the ticket spent in the matchmaking queue, in seconds.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "queueTime"
+      ],
+      "description": "Metric record for a match ticket, containing queue time statistics."
+    },
+    "api.backFillRejectRequest": {
+      "properties": {
+        "proposalId": {
+          "description": "Unique identifier for the backfill proposal to reject.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "stop": {
+          "description": "Whether to stop the backfill process entirely after rejecting this proposal.",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "proposalId",
+        "stop"
+      ],
+      "description": "Request body for rejecting a backfill match proposal."
+    },
+    "config.EnvironmentVariable": {
+      "properties": {
+        "actualValue": {
+          "description": "The effective value of the environment variable as resolved at runtime.",
+          "type": "string"
+        },
+        "defaultValue": {
+          "description": "The default value of the environment variable when not explicitly set.",
+          "type": "string"
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable description of what this environment variable controls."
+        },
+        "name": {
+          "description": "Name of the environment variable.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "description": "An environment variable used to configure the service, including its name, default value, and current effective value."
+    },
+    "configmodels.NamespaceConfig": {
+      "properties": {
+        "crossPlatformNoCurrentPlatform": {
+          "description": "Whether to exclude the player's current platform from cross-platform matching.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "extraPlatforms": {
+          "description": "Extra platforms included alongside the login method in the cross-platform attribute.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "matchAnyCommon": {
+          "description": "Whether to match players that share any common platform, rather than requiring an exact platform match.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "namespace": {
+          "description": "Namespace the configuration belongs to.",
+          "type": "string"
+        },
+        "platformGroup": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "description": "Mapping of platform group names to the list of platform identifiers in each group.",
+          "type": "object"
+        },
+        "xrayMaxWhitelistedUserCount": {
+          "description": "Number of users whitelisted for X-Ray analytics in this namespace.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "namespace",
+        "xrayMaxWhitelistedUserCount"
+      ],
+      "description": "Namespace-level configuration for cross-platform matchmaking behavior."
+    },
+    "logconfig.Configuration": {
+      "properties": {
+        "logLevel": {
+          "enum": [
+            "debug",
+            "error",
+            "fatal",
+            "info",
+            "panic",
+            "trace",
+            "warning"
+          ],
+          "type": "string",
+          "description": "Severity level threshold for log messages. Valid values: trace, debug, info, warning, error, fatal, panic."
+        }
+      },
+      "description": "Logging configuration for the service."
+    },
+    "matchmaker.MatchTicketRecord": {
+      "properties": {
+        "CreatedAt": {
+          "description": "Timestamp of ticket creation. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "ExpiredAt": {
+          "description": "Timestamp when the ticket expires. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "IsActive": {
+          "description": "Whether the ticket is currently active in the matchmaking queue.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "PartySessionID": {
+          "description": "Unique identifier for the party session associated with this ticket.",
+          "type": "string"
+        },
+        "ProposedProposal": {
+          "$ref": "#/definitions/matchmaker.ProposedProposal"
+        },
+        "SessionID": {
+          "description": "Unique identifier for the game session assigned once the matchmaker finds a match.",
+          "type": "string"
+        },
+        "Ticket": {
+          "$ref": "#/definitions/matchmaker.Ticket"
+        },
+        "TicketID": {
+          "description": "Unique identifier for the match ticket.",
+          "type": "string"
+        },
+        "UniqueTicketID": {
+          "description": "System-generated globally unique identifier for the ticket, distinct from the user-facing ticket ID.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "CreatedAt",
+        "ExpiredAt",
+        "IsActive",
+        "PartySessionID",
+        "ProposedProposal",
+        "SessionID",
+        "Ticket",
+        "TicketID",
+        "UniqueTicketID"
+      ],
+      "description": "Persistent record of a match ticket stored by the matchmaker, including its current state and associated session."
+    },
+    "matchmaker.Party": {
+      "properties": {
+        "partyID": {
+          "type": "string",
+          "description": "Unique identifier for the party."
+        },
+        "userIDs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "List of user IDs belonging to the party."
+        }
+      },
+      "description": "A group of players queuing together as a single matchmaking unit, as tracked by the matchmaker."
+    },
+    "matchmaker.ProposedProposal": {
+      "properties": {
+        "BackfillID": {
+          "type": "string",
+          "description": "Unique identifier for the backfill proposal, if this is a backfill match."
+        },
+        "ProposalID": {
+          "type": "string",
+          "description": "Unique identifier for the match proposal."
+        },
+        "Status": {
+          "type": "string",
+          "description": "Current status of the match proposal."
+        }
+      },
+      "required": [
+        "BackfillID",
+        "ProposalID",
+        "Status"
+      ],
+      "description": "A proposed match as tracked internally by the matchmaker, including backfill and proposal identifiers."
+    },
+    "matchmaker.Team": {
+      "properties": {
+        "Parties": {
+          "items": {
+            "$ref": "#/definitions/matchmaker.Party"
+          },
+          "type": "array",
+          "description": "Parties assigned to this team."
+        },
+        "TeamID": {
+          "type": "string",
+          "description": "Unique identifier for the team."
+        },
+        "UserIDs": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "User IDs of all players on this team."
+        }
+      },
+      "description": "A team formed by the matchmaker, as tracked in the matchmaker's internal record."
+    },
+    "matchmaker.Ticket": {
+      "properties": {
+        "CreatedAt": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false,
+          "description": "Timestamp of ticket creation. Format: ISO 8601 (RFC 3339)."
+        },
+        "ExcludedSessions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "description": "Session IDs the matchmaker must not place this ticket into."
+        },
+        "IsActive": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether the ticket is currently active in the matchmaking queue."
+        },
+        "IsPivot": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this ticket is the pivot ticket driving the current match attempt."
+        },
+        "IsSinglePlay": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether this ticket is for a single-play session that does not allow rejoining."
+        },
+        "Latencies": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object",
+          "description": "Map of region names to the player's measured latency in milliseconds for each region."
+        },
+        "MatchPool": {
+          "type": "string",
+          "description": "Name of the match pool where this ticket queues."
+        },
+        "MatchedAt": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false,
+          "description": "Timestamp of match completion. Format: ISO 8601 (RFC 3339)."
+        },
+        "Namespace": {
+          "type": "string",
+          "description": "Namespace the ticket belongs to."
+        },
+        "PartySessionID": {
+          "type": "string",
+          "description": "Unique identifier for the party session associated with this ticket."
+        },
+        "Players": {
+          "items": {
+            "$ref": "#/definitions/player.PlayerData"
+          },
+          "type": "array",
+          "description": "Players included in this ticket, each with their individual matchmaking attributes."
+        },
+        "ProposedProposal": {
+          "$ref": "#/definitions/matchmaker.ProposedProposal"
+        },
+        "TicketAttributes": {
+          "type": "object",
+          "description": "Arbitrary key-value attributes attached to the ticket for matchmaking rule evaluation."
+        },
+        "TicketID": {
+          "type": "string",
+          "description": "Unique identifier for the match ticket."
+        },
+        "TicketInformation": {
+          "type": "object",
+          "description": "Supplemental metadata about the ticket used internally by the matchmaker."
+        }
+      },
+      "required": [
+        "CreatedAt",
+        "ExcludedSessions",
+        "IsActive",
+        "IsPivot",
+        "IsSinglePlay",
+        "Latencies",
+        "MatchPool",
+        "MatchedAt",
+        "Namespace",
+        "PartySessionID",
+        "Players",
+        "ProposedProposal",
+        "TicketAttributes",
+        "TicketID",
+        "TicketInformation"
+      ],
+      "description": "Internal matchmaker representation of a match ticket, containing full state used during the matching process."
+    },
+    "models.Configuration": {
+      "properties": {
+        "clientVersion": {
+          "description": "Lowest client version that can join the session.",
+          "type": "string"
+        },
+        "deployment": {
+          "description": "Deployment configuration name used to provision the dedicated server.",
+          "type": "string"
+        },
+        "inactiveTimeout": {
+          "description": "Duration in seconds before an inactive session is automatically terminated.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "inviteTimeout": {
+          "description": "Duration in seconds before an unanswered session invite expires.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "joinability": {
+          "description": "Joinability setting controlling who can join the session.",
+          "type": "string"
+        },
+        "maxPlayers": {
+          "description": "Player cap for the session.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "minPlayers": {
+          "description": "Number of players required to start the session.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "name": {
+          "description": "Name of the session configuration template.",
+          "type": "string"
+        },
+        "requestedRegions": {
+          "description": "Preferred regions for dedicated server allocation, in priority order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "description": "Session type determining the server provisioning model.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "clientVersion",
+        "deployment",
+        "inactiveTimeout",
+        "inviteTimeout",
+        "joinability",
+        "maxPlayers",
+        "minPlayers",
+        "name",
+        "requestedRegions",
+        "type"
+      ],
+      "description": "Game session configuration defining player limits, timeouts, joinability, and server deployment settings."
+    },
+    "models.DSInformation": {
+      "properties": {
+        "MinPlayers": {
+          "description": "Number of players required before the system provisions the dedicated server.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "RequestedAt": {
+          "description": "Timestamp of the dedicated server request. Format: ISO 8601 (RFC 3339).",
+          "type": "string",
+          "format": "date-time"
+        },
+        "RequestedRegions": {
+          "description": "Preferred regions for dedicated server allocation, in priority order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "Server": {
+          "$ref": "#/definitions/models.Server"
+        },
+        "Status": {
+          "description": "Current provisioning status of the dedicated server.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "MinPlayers",
+        "RequestedAt",
+        "RequestedRegions",
+        "Server",
+        "Status"
+      ],
+      "description": "Dedicated server allocation information for a game session, including server details and provisioning status."
+    },
+    "models.GameSession": {
+      "properties": {
+        "DSInformation": {
+          "$ref": "#/definitions/models.DSInformation"
+        },
+        "GameMode": {
+          "description": "Game mode for this session.",
+          "type": "string"
+        },
+        "IsFull": {
+          "type": "boolean",
+          "x-omitempty": false,
+          "description": "Whether the session has reached its player capacity."
+        },
+        "JoinType": {
+          "type": "string",
+          "description": "Join type determining how players can enter the session."
+        },
+        "Members": {
+          "items": {
+            "$ref": "#/definitions/models.User"
+          },
+          "type": "array",
+          "description": "Current members in the game session."
+        },
+        "attributes": {
+          "type": "object",
+          "description": "Arbitrary key-value attributes for the session, used to store custom game data."
+        },
+        "backfillTicketID": {
+          "description": "Unique identifier for the active backfill ticket, if backfill is in progress for this session.",
+          "type": "string"
+        },
+        "configuration": {
+          "$ref": "#/definitions/models.Configuration"
+        },
+        "createdAt": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false,
+          "description": "Timestamp of game session creation. Format: ISO 8601 (RFC 3339)."
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for the game session.",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "leaderID": {
+          "type": "string",
+          "description": "User ID of the session leader."
+        },
+        "matchPool": {
+          "description": "Name of the match pool that created this session.",
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string",
+          "description": "Namespace the game session belongs to."
+        },
+        "teams": {
+          "description": "Teams formed by the matchmaker for this session.",
+          "items": {
+            "$ref": "#/definitions/matchmaker.Team"
+          },
+          "type": "array"
+        },
+        "updatedAt": {
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false,
+          "description": "Timestamp when the game session was last updated. Format: ISO 8601 (RFC 3339)."
+        },
+        "version": {
+          "format": "int32",
+          "type": "integer",
+          "description": "Optimistic-lock version number, incremented on each update."
+        }
+      },
+      "required": [
+        "DSInformation",
+        "GameMode",
+        "IsFull",
+        "JoinType",
+        "Members",
+        "attributes",
+        "backfillTicketID",
+        "configuration",
+        "createdAt",
+        "id",
+        "leaderID",
+        "matchPool",
+        "namespace",
+        "teams",
+        "updatedAt",
+        "version"
+      ],
+      "description": "A game session created after a successful match, containing team assignments, server details, and session state."
+    },
+    "models.Pagination": {
+      "properties": {
+        "first": {
+          "description": "Cursor pointing to the first page of results.",
+          "type": "string"
+        },
+        "last": {
+          "description": "Cursor pointing to the last page of results.",
+          "type": "string"
+        },
+        "next": {
+          "description": "Cursor for the next page of results. Empty when on the last page.",
+          "type": "string"
+        },
+        "previous": {
+          "description": "Cursor for the previous page of results. Empty when on the first page.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "first",
+        "last",
+        "next",
+        "previous"
+      ],
+      "description": "Cursor-based pagination metadata for navigating large result sets."
+    },
+    "models.PlayFeatureFlag": {
+      "properties": {
+        "ENABLE_AUTO_CANCEL_MATCH_USER_DISCONNECT": {
+          "description": "Whether to automatically cancel a match when a player disconnects.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "ENABLE_AUTO_CANCEL_MATCH_USER_LEAVE": {
+          "description": "Whether to automatically cancel a match when a player leaves the session.",
+          "type": "boolean",
+          "x-omitempty": false
+        }
+      },
+      "required": [
+        "ENABLE_AUTO_CANCEL_MATCH_USER_DISCONNECT",
+        "ENABLE_AUTO_CANCEL_MATCH_USER_LEAVE"
+      ],
+      "description": "Feature flags controlling automatic match cancellation behavior for a namespace."
+    },
+    "models.Server": {
+      "properties": {
+        "alternate_ips": {
+          "description": "Alternate IP addresses for the server.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "custom_attribute": {
+          "description": "Custom attribute string set on the server at provisioning time.",
+          "type": "string"
+        },
+        "deployment": {
+          "description": "Deployment configuration name used to provision this server.",
+          "type": "string"
+        },
+        "game_version": {
+          "description": "Game version running on the server.",
+          "type": "string"
+        },
+        "image_version": {
+          "description": "Container image version used to run the server.",
+          "type": "string"
+        },
+        "ip": {
+          "description": "Primary IP address of the server.",
+          "type": "string"
+        },
+        "is_override_game_version": {
+          "description": "Whether the game version on this server overrides the default deployment version.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "last_update": {
+          "description": "Timestamp when the server record was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        },
+        "namespace": {
+          "description": "Namespace the server belongs to.",
+          "type": "string"
+        },
+        "pod_name": {
+          "description": "Kubernetes pod name for the dedicated server instance.",
+          "type": "string"
+        },
+        "port": {
+          "description": "Primary network port the server listens on.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "ports": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Map of named port labels to port numbers exposed by the server.",
+          "type": "object"
+        },
+        "protocol": {
+          "description": "Network protocol used by the server.",
+          "type": "string"
+        },
+        "provider": {
+          "description": "Cloud or infrastructure provider hosting the server.",
+          "type": "string"
+        },
+        "region": {
+          "description": "Deployment region hosting the server.",
+          "type": "string"
+        },
+        "session_id": {
+          "description": "Unique identifier for the session this server is hosting.",
+          "type": "string"
+        },
+        "status": {
+          "description": "Current operational status of the dedicated server.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "alternate_ips",
+        "custom_attribute",
+        "deployment",
+        "game_version",
+        "image_version",
+        "ip",
+        "is_override_game_version",
+        "last_update",
+        "namespace",
+        "pod_name",
+        "port",
+        "ports",
+        "protocol",
+        "provider",
+        "region",
+        "session_id",
+        "status"
+      ],
+      "description": "Dedicated server instance details, including network address, deployment configuration, and current status."
+    },
+    "models.User": {
+      "properties": {
+        "ID": {
+          "description": "Unique identifier for the user.",
+          "type": "string",
+          "format": "uuid",
+          "example": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        },
+        "PlatformID": {
+          "description": "Third-party platform identifier.",
+          "type": "string"
+        },
+        "PlatformUserID": {
+          "description": "User identifier on the third-party platform.",
+          "type": "string"
+        },
+        "PreviousStatus": {
+          "description": "The user's session status before the most recent status change.",
+          "type": "string"
+        },
+        "Status": {
+          "description": "Current session status of the user.",
+          "type": "string"
+        },
+        "StatusV2": {
+          "description": "Current session status of the user, using the v2 status schema.",
+          "type": "string"
+        },
+        "UpdatedAt": {
+          "description": "Timestamp when the user's session record was last updated. Format: ISO 8601 (RFC 3339).",
+          "format": "date-time",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "ID",
+        "PlatformID",
+        "PlatformUserID",
+        "Status",
+        "StatusV2",
+        "UpdatedAt"
+      ],
+      "description": "A user member within a game session, including their platform identity and session status."
+    },
+    "models.XRayConfigHttpResponse": {
+      "properties": {
+        "whitelistedUsers": {
+          "description": "User IDs whitelisted to receive X-Ray analytics data.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "whitelistedUsers"
+      ],
+      "description": "X-Ray analytics configuration response, including the list of whitelisted users."
+    },
+    "models.XRayConfigHttpUpdateRequest": {
+      "properties": {
+        "whitelistedUsers": {
+          "description": "User IDs to whitelist for X-Ray analytics data.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "whitelistedUsers"
+      ],
+      "description": "Request body for updating X-Ray analytics configuration."
+    },
+    "player.PlayerData": {
+      "properties": {
+        "Attributes": {
+          "type": "object",
+          "description": "Arbitrary key-value matchmaking attributes for the player."
+        },
+        "PartyID": {
+          "type": "string",
+          "description": "Unique identifier for the party this player belongs to."
+        },
+        "PlatformID": {
+          "type": "string",
+          "description": "Third-party platform identifier."
+        },
+        "PlayerID": {
+          "type": "string",
+          "description": "Unique identifier for the player."
+        }
+      },
+      "required": [
+        "Attributes",
+        "PartyID",
+        "PlatformID",
+        "PlayerID"
+      ],
+      "description": "Player-specific data used by the matchmaker, including identity, party assignment, and matchmaking attributes."
+    },
+    "response.Error": {
+      "properties": {
+        "ErrorCode": {
+          "description": "Numeric error code identifying the specific failure condition.",
+          "format": "int32",
+          "type": "integer",
+          "x-nullable": false
+        },
+        "ErrorMessage": {
+          "description": "Human-readable description of the error.",
+          "type": "string",
+          "x-nullable": false
+        }
+      },
+      "required": [
+        "ErrorCode",
+        "ErrorMessage"
+      ],
+      "description": "Standard error returned when a request fails."
+    }
+  },
+  "x-docs": {
+    "alias": "match2",
+    "host": "https://stage.accelbyte.io",
+    "path": "/match2/apidocs/api.json"
+  },
+  "x-version": {
+    "buildDate": "2026-12-03T07:16:08+00:00",
+    "gitHash": "ffc7ba6bf9cc7831988293ea94c9c0dba78c28b8",
+    "version": "2.42.3",
+    "version-roles-seeding": "1.2.133"
+  }
+}
