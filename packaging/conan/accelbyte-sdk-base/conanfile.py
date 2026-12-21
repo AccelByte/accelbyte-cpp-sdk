@@ -8,7 +8,7 @@ few lines extending AccelByteRecipe:
     from conan import ConanFile
 
     class AccelByteSdkConan(ConanFile):
-        python_requires = "accelbyte-sdk-base/2.0.0"
+        python_requires = "accelbyte-sdk-base/<version>"
         python_requires_extend = "accelbyte-sdk-base.AccelByteRecipe"
         kind = "service"
         module = "Iam"
@@ -18,7 +18,7 @@ few lines extending AccelByteRecipe:
 
 Export the base once before building any module:
 
-    conan export packaging/conan/accelbyte-sdk-base --name accelbyte-sdk-base --version 2.0.0
+    conan export packaging/conan/accelbyte-sdk-base --name accelbyte-sdk-base --version <version>
 """
 
 import os
@@ -27,8 +27,9 @@ from conan import ConanFile
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.files import collect_libs, copy, rmdir
 
-SDK_VERSION = "0.1.0"
-CORE_VERSION_RANGE = "[>=2.0.0 <3]"
+SDK_VERSION = "0.1.1"
+# Modules need a core of the same SDK version or a later one inside the same major version (0.x: below 1).
+CORE_VERSION_RANGE = f"[>={SDK_VERSION} <{int(SDK_VERSION.split('.')[0]) + 1}]"
 
 
 def _pascal(name):

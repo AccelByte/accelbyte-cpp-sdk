@@ -60,7 +60,7 @@ find_package(AccelByteSDK REQUIRED COMPONENTS core Iam Session)
 target_link_libraries(game PRIVATE AccelByte::SDK)
 ```
 
-Conan: one package per module (`accelbyte-sdk-core`, `accelbyte-sdk-iam`, `accelbyte-sdk-wrapper-iam`, ...). Export the shared recipe once with `conan export packaging/conan/accelbyte-sdk-base --name accelbyte-sdk-base --version 2.0.0`, then `conan create` core and the modules you need.
+Conan: one package per module (`accelbyte-sdk-core`, `accelbyte-sdk-iam`, `accelbyte-sdk-wrapper-iam`, ...). Export the shared recipe once with `conan export packaging/conan/accelbyte-sdk-base --name accelbyte-sdk-base --version <version>` (the SDK version in `conanfile.py`), then `conan create` core and the modules you need.
 
 ### Proving independent shipping
 

@@ -9,7 +9,7 @@
 namespace accelbyte {
 
 // Keep in sync with project(VERSION) in core/CMakeLists.txt.
-constexpr char const* k_sdk_version{"0.1.0"};
+constexpr char const* k_sdk_version{"0.1.1"};
 
 // Self-describing SDK version, used by the User-Agent header.
 [[nodiscard]] inline auto sdk_version() -> std::string {

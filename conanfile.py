@@ -4,7 +4,7 @@ from conan.tools.cmake import cmake_layout
 
 class AccelByteSdkCppConan(ConanFile):
     name = "accelbyte-sdk-cpp"
-    version = "0.1.0"
+    version = "0.1.1"
     license = "MIT"
     settings = "os", "compiler", "build_type", "arch"
     generators = "CMakeToolchain", "CMakeDeps"
